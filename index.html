@@ -1,640 +1,190 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050811">
-  <meta name="description" content="NEXUS WORLD NEXT — 未知の世界へ接続する。">
-  <title>NEXUS WORLD NEXT — Beyond the known</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: dark;
-      --ink: #f1f5ff;
-      --muted: #8d9ab4;
-      --cyan: #79edff;
-      --line: rgba(170, 205, 255, .16);
-      --mono: "Barlow Condensed", sans-serif;
-      --jp: "Noto Sans JP", sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body { width: 100%; height: 100%; margin: 0; }
-
-    body {
-      overflow: hidden;
-      background: #050811;
-      color: var(--ink);
-      font-family: var(--jp);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button { font: inherit; }
-
-    .world, #renderCanvas, .vignette, .grain {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .world { overflow: hidden; background: radial-gradient(ellipse at 50% 56%, #162b4c 0%, #091222 38%, #050811 76%); }
-    #renderCanvas { display: block; outline: none; }
-
-    .vignette {
-      z-index: 1;
-      pointer-events: none;
-      background:
-        linear-gradient(90deg, rgba(4, 8, 17, .56), transparent 25%, transparent 75%, rgba(4, 8, 17, .45)),
-        linear-gradient(0deg, rgba(4, 8, 17, .88), transparent 32%, transparent 76%, rgba(4, 8, 17, .58)),
-        radial-gradient(ellipse at center, transparent 34%, rgba(3, 6, 14, .4) 100%);
-    }
-
-    .grain {
-      z-index: 2;
-      pointer-events: none;
-      opacity: .13;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
-    }
-
-    .topbar, .bottombar {
-      position: fixed;
-      z-index: 4;
-      left: clamp(24px, 5vw, 76px);
-      right: clamp(24px, 5vw, 76px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .topbar { top: 31px; }
-    .bottombar { bottom: 28px; }
-
-    .wordmark {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: rgba(240, 247, 255, .9);
-      font: 500 14px/1 var(--mono);
-      letter-spacing: .22em;
-    }
-
-    .mark {
-      width: 24px;
-      height: 24px;
-      position: relative;
-      border: 1px solid rgba(121, 237, 255, .72);
-      transform: rotate(45deg);
-    }
-
-    .mark::after {
-      content: "";
-      position: absolute;
-      inset: 5px;
-      border: 1px solid var(--cyan);
-      opacity: .7;
-    }
-
-    .top-right, .bottom-right {
-      display: flex;
-      align-items: center;
-      gap: 26px;
-      color: var(--muted);
-      font: 400 11px/1 var(--mono);
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-
-    .status { display: inline-flex; align-items: center; gap: 9px; }
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
-      animation: blink 2s ease-in-out infinite;
-    }
-
-    .sound-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      border: 0;
-      padding: 8px 0;
-      color: #b7c3d9;
-      background: transparent;
-      cursor: pointer;
-      font: 400 11px/1 var(--mono);
-      letter-spacing: .14em;
-    }
-
-    .sound-bars { display: inline-flex; align-items: center; gap: 2px; height: 13px; }
-    .sound-bars i { width: 2px; height: 5px; background: var(--cyan); opacity: .8; }
-    .sound-button[aria-pressed="true"] .sound-bars i { animation: equalize .65s ease-in-out infinite alternate; }
-    .sound-bars i:nth-child(2) { animation-delay: .18s; height: 10px; }
-    .sound-bars i:nth-child(3) { animation-delay: .32s; height: 7px; }
-    .sound-button[aria-pressed="false"] .sound-bars i { height: 2px; animation: none; opacity: .45; }
-
-    .hero {
-      position: fixed;
-      z-index: 3;
-      top: 50%;
-      left: 50%;
-      width: min(940px, calc(100% - 40px));
-      text-align: center;
-      transform: translate(-50%, -48%);
-      transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.7,.2,1);
-    }
-
-    .eyebrow {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 13px;
-      margin-bottom: 19px;
-      color: var(--cyan);
-      font: 500 11px/1 var(--mono);
-      letter-spacing: .38em;
-      text-transform: uppercase;
-      animation: rise .9s .15s both;
-    }
-
-    .eyebrow::before, .eyebrow::after { content: ""; width: 31px; height: 1px; background: rgba(121, 237, 255, .5); }
-
-    h1 {
-      margin: 0;
-      color: #f4f7ff;
-      font: 300 clamp(54px, 10.4vw, 126px)/.88 var(--mono);
-      letter-spacing: .045em;
-      text-shadow: 0 0 50px rgba(111, 190, 255, .18);
-      animation: rise 1s .25s both;
-    }
-
-    h1 span { display: block; }
-    h1 .next {
-      margin-top: 12px;
-      color: transparent;
-      font-size: .59em;
-      font-weight: 400;
-      letter-spacing: .46em;
-      -webkit-text-stroke: 1px rgba(191, 224, 255, .78);
-      text-shadow: none;
-    }
-
-    .tagline {
-      margin: 25px 0 0;
-      color: rgba(220, 230, 247, .76);
-      font-size: clamp(12px, 1.35vw, 15px);
-      font-weight: 300;
-      letter-spacing: .36em;
-      animation: rise 1s .4s both;
-    }
-
-    .actions {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 13px;
-      margin-top: 43px;
-      animation: rise 1s .55s both;
-    }
-
-    .enter-button {
-      position: relative;
-      display: inline-flex;
-      min-width: 244px;
-      height: 54px;
-      justify-content: center;
-      align-items: center;
-      gap: 15px;
-      overflow: hidden;
-      border: 1px solid rgba(121, 237, 255, .72);
-      color: #f0fbff;
-      background: rgba(9, 25, 42, .55);
-      cursor: pointer;
-      font: 500 13px/1 var(--mono);
-      letter-spacing: .22em;
-      transition: color .25s, border-color .25s, box-shadow .25s, background .25s;
-      backdrop-filter: blur(8px);
-    }
-
-    .enter-button::before {
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      content: "";
-      background: linear-gradient(110deg, transparent 12%, rgba(83, 219, 255, .32), transparent 82%);
-      transform: translateX(-105%);
-      transition: transform .45s ease;
-    }
-
-    .enter-button:hover, .enter-button:focus-visible {
-      border-color: #b6f7ff;
-      background: rgba(13, 46, 67, .72);
-      box-shadow: 0 0 32px rgba(53, 201, 255, .23), inset 0 0 18px rgba(53, 201, 255, .08);
-      outline: none;
-    }
-
-    .enter-button:hover::before, .enter-button:focus-visible::before { transform: translateX(105%); }
-    .enter-button:disabled { cursor: wait; opacity: .72; }
-    .arrow { color: var(--cyan); font-size: 19px; transition: transform .25s; }
-    .enter-button:hover .arrow { transform: translateX(4px); }
-    .hint { color: rgba(165, 181, 207, .62); font: 400 10px/1 var(--mono); letter-spacing: .18em; }
-
-    .system-message {
-      min-height: 16px;
-      margin-top: 18px;
-      color: var(--cyan);
-      font: 400 11px/1.5 var(--mono);
-      letter-spacing: .18em;
-      opacity: 0;
-      transition: opacity .4s;
-    }
-
-    .system-message.visible { opacity: .9; }
-    .hero.entering { opacity: 0; transform: translate(-50%, -54%) scale(.96); pointer-events: none; }
-    .hero.complete { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
-    .hero.complete .eyebrow, .hero.complete h1, .hero.complete .tagline, .hero.complete .actions { animation: none; }
-
-    .corner {
-      position: fixed;
-      z-index: 4;
-      width: 30px;
-      height: 30px;
-      pointer-events: none;
-      opacity: .62;
-    }
-    .corner-tl { top: 104px; left: clamp(24px, 5vw, 76px); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-    .corner-tr { top: 104px; right: clamp(24px, 5vw, 76px); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
-    .corner-bl { bottom: 90px; left: clamp(24px, 5vw, 76px); border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); }
-    .corner-br { bottom: 90px; right: clamp(24px, 5vw, 76px); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
-
-    .bottom-note { font: 400 10px/1 var(--mono); letter-spacing: .16em; color: rgba(157, 174, 202, .58); }
-    .coordinates { color: rgba(157, 174, 202, .62); }
-
-    .loader {
-      position: fixed;
-      z-index: 10;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background: #050811;
-      transition: opacity .8s ease, visibility .8s;
-    }
-    .loader.hidden { opacity: 0; visibility: hidden; }
-    .loader-inner { text-align: center; }
-    .loader-mark {
-      width: 36px;
-      height: 36px;
-      margin: 0 auto 20px;
-      border: 1px solid rgba(121, 237, 255, .7);
-      transform: rotate(45deg);
-      animation: loader-spin 2s linear infinite;
-    }
-    .loader-mark::after { content: ""; display: block; inset: 7px; position: relative; width: 20px; height: 20px; border: 1px solid rgba(121, 237, 255, .35); }
-    .loader-text { color: #a7bdd3; font: 400 10px/1 var(--mono); letter-spacing: .32em; }
-
-    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes blink { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-    @keyframes equalize { from { transform: scaleY(.4); } to { transform: scaleY(1); } }
-    @keyframes loader-spin { to { transform: rotate(405deg); } }
-
-    @media (max-width: 600px) {
-      .topbar { top: 22px; }
-      .top-right { gap: 0; }
-      .top-right .status { font-size: 9px; }
-      .wordmark { font-size: 12px; }
-      .hero { transform: translate(-50%, -46%); }
-      .hero.entering { transform: translate(-50%, -52%) scale(.96); }
-      .tagline { letter-spacing: .22em; }
-      .actions { margin-top: 34px; }
-      .bottombar { bottom: 19px; }
-      .bottom-right { display: none; }
-      .corner-tl, .corner-tr { top: 76px; }
-      .corner-bl, .corner-br { bottom: 68px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d17">
+<meta name="description" content="NEXUS WORLD VR Boots Design Studio - ブーツ本体、センサー、回路、動作認識、触覚制御を設計するブラウザツール。">
+<title>VR Boots Design Studio | NEXUS WORLD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080d17;--panel:#101827;--panel2:#141f31;--line:#25344a;--text:#edf4ff;--muted:#91a1b8;--cyan:#70e8ff;--blue:#5e9eff;--green:#75e0b0;--amber:#ffc878;--red:#ff8585;--mono:'Barlow Condensed',sans-serif;--jp:'Noto Sans JP',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--jp)}body{min-height:100vh;background:radial-gradient(ellipse at 65% -10%,#18304a 0,transparent 42%),var(--bg)}
+button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:24px 16px;background:rgba(8,14,25,.92);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 24px}.brand-mark{width:30px;height:30px;border:1px solid var(--cyan);transform:rotate(45deg);position:relative;box-shadow:0 0 18px #70e8ff33}.brand-mark:after{content:"";position:absolute;inset:6px;border:1px solid var(--cyan)}.brand-name{font:600 19px var(--mono);letter-spacing:.12em}.brand-sub{font:11px var(--mono);color:var(--muted);letter-spacing:.15em;margin-top:2px}
+.project-chip{padding:12px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,#14283a,#101827);margin-bottom:22px}.chip-label{font:11px var(--mono);letter-spacing:.14em;color:var(--cyan)}.chip-title{font-size:13px;font-weight:600;margin-top:6px}.chip-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.nav-label{font:11px var(--mono);letter-spacing:.18em;color:#71829b;padding:0 10px 9px}.nav{display:grid;gap:4px}.nav button{width:100%;border:1px solid transparent;background:transparent;color:#aab8cc;text-align:left;padding:11px 12px;border-radius:8px;display:flex;align-items:center;gap:12px;font-size:13px;transition:.2s}.nav button:hover{background:#172338;color:white}.nav button.active{background:#143044;border-color:#28546b;color:var(--cyan)}.nav-icon{width:18px;text-align:center;font-size:15px}.sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0;color:var(--muted);font-size:11px;line-height:1.8}
+.main{min-width:0;padding:0 30px 42px}.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:16px}.crumb{font:500 12px var(--mono);letter-spacing:.14em;color:var(--muted)}.crumb strong{color:var(--text);font-weight:500}.top-actions{display:flex;align-items:center;gap:9px}.status{display:flex;align-items:center;gap:8px;color:var(--green);font:11px var(--mono);letter-spacing:.1em;margin-right:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #75e0b088}
+.btn{border:1px solid var(--line);background:#121e2e;color:#dce8f8;border-radius:7px;padding:9px 13px;font-size:12px;transition:.2s}.btn:hover{border-color:#52718e;background:#1a2b40}.btn.primary{background:#12394a;border-color:#28738b;color:#b9f6ff}.btn.primary:hover{background:#185066}.btn.small{padding:7px 10px;font-size:11px}
+.page-head{display:flex;justify-content:space-between;align-items:end;padding:27px 0 22px;gap:20px}.eyebrow{font:12px var(--mono);letter-spacing:.22em;color:var(--cyan)}h1{font:600 clamp(28px,4vw,42px)/1.05 var(--mono);letter-spacing:.035em;margin:8px 0 7px}.page-desc{font-size:12px;color:var(--muted);line-height:1.7}.head-badges{display:flex;gap:7px;flex-wrap:wrap;justify-content:end}.badge{font:11px var(--mono);letter-spacing:.08em;padding:6px 9px;border:1px solid var(--line);border-radius:20px;color:#aebdd0;background:#111b2a}.badge.cyan{border-color:#28576b;color:var(--cyan);background:#102a39}
+.panel{background:linear-gradient(145deg,rgba(19,30,47,.96),rgba(13,22,36,.96));border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-title{font-size:13px;font-weight:600}.panel-kicker{font:11px var(--mono);letter-spacing:.13em;color:var(--muted);margin-top:4px}.panel-body{padding:17px}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr);gap:14px}.model-panel{min-height:360px;position:relative}.model-stage{height:290px;position:relative;background:radial-gradient(ellipse at 50% 55%,#1b3b53 0,#101d30 48%,#0b1422 100%);overflow:hidden}.model-stage canvas{width:100%;height:100%;display:block}.model-hint{position:absolute;bottom:12px;left:14px;color:#90a8bd;font:10px var(--mono);letter-spacing:.1em;pointer-events:none}.model-controls{display:flex;gap:6px;position:absolute;right:12px;top:12px}.view-btn{border:1px solid #39536c;background:#0c1929cc;color:#b8cde0;border-radius:5px;padding:6px 8px;font:11px var(--mono)}.view-btn.active{color:var(--cyan);border-color:#4e9ab0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{border:1px solid var(--line);background:#0d1726;border-radius:9px;padding:14px}.stat-label{font:11px var(--mono);letter-spacing:.12em;color:var(--muted)}.stat-value{font:600 27px var(--mono);margin-top:7px}.stat-note{font-size:10px;color:#8294ab;margin-top:2px}
+.quick-list{display:grid;gap:9px}.quick-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}.quick-row span:first-child{color:var(--muted)}.state{font:11px var(--mono);color:var(--green)}.state.pending{color:var(--amber)}
+.section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.feature{padding:15px;border:1px solid var(--line);background:#101a29;border-radius:10px}.feature-icon{font-size:18px;color:var(--cyan)}.feature h3{font-size:13px;margin:10px 0 5px}.feature p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+.page{display:none}.page.active{display:block}.workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.8fr);gap:14px}.blueprint{background-color:#0b1523;background-image:linear-gradient(#24364b55 1px,transparent 1px),linear-gradient(90deg,#24364b55 1px,transparent 1px);background-size:24px 24px;min-height:420px;display:grid;place-items:center;position:relative}.blueprint svg{width:min(92%,520px);height:auto;max-height:410px}.boot-shape{fill:#172b40;stroke:#70dff3;stroke-width:2}.sole{fill:#263e53;stroke:#9aefff;stroke-width:2}.sensor-dot{fill:#ffc878;stroke:#fff0ce;stroke-width:1.5;cursor:pointer}.sensor-dot:hover{r:9}.dimension{stroke:#7893ad;stroke-dasharray:4 4;fill:none}.blueprint-label{fill:#b5c7d9;font:11px var(--jp)}.blueprint-side{fill:#70e8ff;font:10px var(--mono);letter-spacing:1px}
+.form-row{display:grid;gap:6px;margin-bottom:14px}.form-row label{font-size:11px;color:#a9bad0}.form-row input,.form-row select{width:100%;border:1px solid #30435a;background:#0b1523;color:var(--text);border-radius:6px;padding:9px 10px;font-size:12px}.sensor-list{display:grid;gap:8px}.sensor-item{padding:10px;border:1px solid var(--line);border-radius:8px;background:#0d1726;display:flex;align-items:center;justify-content:space-between;gap:10px}.sensor-item strong{font-size:12px;display:block}.sensor-item small{color:var(--muted);font-size:10px}.sensor-item button{border:0;background:transparent;color:#92a7bf}
+.canvas3d{height:390px;background:radial-gradient(ellipse at 50% 55%,#1b3b53,#0a1422 75%)}.canvas3d canvas{display:block;width:100%;height:100%}
+.controls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.control-card{padding:15px;border:1px solid var(--line);border-radius:9px;background:#0d1726}.control-card h3{font-size:12px;margin:0 0 12px}.range-line{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:10px 0 7px}.range-line output{color:var(--cyan);font-family:var(--mono)}input[type=range]{width:100%;accent-color:var(--cyan)}
+.sim-display{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}.foot-state{border:1px solid var(--line);background:#0b1523;border-radius:8px;padding:13px;text-align:center}.foot-state b{font:600 12px var(--mono);letter-spacing:.12em}.foot-number{font:600 28px var(--mono);color:var(--cyan);margin:7px 0}.foot-caption{font-size:10px;color:var(--muted)}
+.progress{height:5px;border-radius:9px;background:#253348;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4a9dca,#7af0dc);transition:width .2s}
+.bom-table{width:100%;border-collapse:collapse;font-size:12px}.bom-table th,.bom-table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}.bom-table th{font:11px var(--mono);letter-spacing:.1em;color:var(--muted)}.bom-table td:last-child,.bom-table th:last-child{text-align:right}.bom-table input{width:74px;background:#0b1523;color:white;border:1px solid var(--line);padding:6px;border-radius:5px;text-align:right}
+.notice{padding:11px 13px;border:1px solid #665236;background:#2b2418;color:#e9c98e;border-radius:8px;font-size:11px;line-height:1.7;margin-top:12px}.muted{color:var(--muted)}.empty-note{font-size:11px;color:var(--muted);line-height:1.7}
+.toast{position:fixed;bottom:22px;right:24px;padding:11px 15px;border:1px solid #38748a;background:#102b3a;color:#c7f7ff;border-radius:8px;font-size:12px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1000px){.app{grid-template-columns:210px minmax(0,1fr)}.main{padding:0 20px 32px}.overview-grid,.workspace{grid-template-columns:1fr}.section-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.app{display:block}.sidebar{position:relative;height:auto;padding:13px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:3px 5px 12px}.project-chip,.nav-label,.sidebar-foot{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav button{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px}.nav-icon{display:none}.main{padding:0 13px 28px}.topbar{height:58px}.status{display:none}.page-head{align-items:start;flex-direction:column}.head-badges{justify-content:start}.section-grid{grid-template-columns:1fr}.controls-grid{grid-template-columns:1fr}.model-stage{height:250px}.canvas3d{height:300px}.bom-table{font-size:10px}.bom-table th,.bom-table td{padding:8px 4px}}
+</style>
 </head>
 <body>
-  <main class="world" aria-label="NEXUS WORLD NEXT オープニング">
-    <canvas id="renderCanvas" aria-label="星空に浮かぶネクサスゲート"></canvas>
-  </main>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark"></span><div><div class="brand-name">NEXUS / LAB</div><div class="brand-sub">HARDWARE DESIGN</div></div></div>
+  <div class="project-chip"><div class="chip-label">ACTIVE PROJECT</div><div class="chip-title">VR BOOTS · MASTER</div><div class="chip-meta">Single-foot master / Mirror-ready</div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav" id="navigation">
+    <button class="active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
+    <button data-page="model"><span class="nav-icon">◈</span>3D Model</button>
+    <button data-page="blueprint"><span class="nav-icon">▤</span>2D Blueprint</button>
+    <button data-page="sensors"><span class="nav-icon">⌖</span>Sensor Layout</button>
+    <button data-page="circuit"><span class="nav-icon">⌘</span>Circuit</button>
+    <button data-page="motion"><span class="nav-icon">⌁</span>Motion Engine</button>
+    <button data-page="haptics"><span class="nav-icon">◉</span>Haptic Engine</button>
+    <button data-page="bom"><span class="nav-icon">▦</span>Parts / BOM</button>
+  </nav>
+  <div class="sidebar-foot">NEXUS WORLD NEXT<br>VR DEVICE DEVELOPMENT<br><span style="color:#5f7893">DESIGN STUDIO v0.1.0</span></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="crumb">NEXUS WORLD <span style="color:#50627a">/</span> <strong>VR BOOTS DESIGN STUDIO</strong></div><div class="top-actions"><span class="status"><i class="dot"></i> LOCAL WORKSPACE</span><button class="btn small" id="resetBtn">Reset</button><button class="btn primary small" id="exportBtn">Export JSON ↓</button></div></header>
+  <section class="page-head"><div><div class="eyebrow">HARDWARE DEVELOPMENT / FOOT DEVICE</div><h1 id="pageTitle">VR BOOTS DESIGN STUDIO</h1><div class="page-desc" id="pageDesc">ブーツ本体・電子回路・動作認識・触覚制御を、ブラウザ上で設計する。</div></div><div class="head-badges"><span class="badge cyan">2D + 3D WORKSPACE</span><span class="badge">MASTER: RIGHT FOOT</span><span class="badge">CONCEPT v0.1</span></div></section>
 
-  <header class="topbar">
-    <div class="wordmark"><span class="mark" aria-hidden="true"></span><span>NEXUS / 01</span></div>
-    <div class="top-right">
-      <span class="status"><i class="status-dot" aria-hidden="true"></i> SYSTEM ONLINE</span>
-      <button class="sound-button" id="soundButton" type="button" aria-pressed="false" aria-label="サウンドをオンにする">
-        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span id="soundLabel">SOUND OFF</span>
-      </button>
+  <section class="page active" id="page-overview">
+    <div class="overview-grid">
+      <div class="panel model-panel"><div class="panel-head"><div><div class="panel-title">MASTER BOOT / 3D PREVIEW</div><div class="panel-kicker">RIGHT FOOT · MIRROR-READY GEOMETRY</div></div><span class="badge cyan">3D VIEW</span></div><div class="model-stage"><canvas id="overview3d"></canvas><div class="model-controls"><button class="view-btn active" data-view="iso">ISO</button><button class="view-btn" data-view="top">TOP</button><button class="view-btn" data-view="side">SIDE</button></div><div class="model-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div></div></div>
+      <div class="panel"><div class="panel-head"><div><div class="panel-title">DESIGN SNAPSHOT</div><div class="panel-kicker">CURRENT CONFIGURATION</div></div></div><div class="panel-body"><div class="stats"><div class="stat"><div class="stat-label">SENSORS</div><div class="stat-value" id="sensorCount">4</div><div class="stat-note">configured / master foot</div></div><div class="stat"><div class="stat-label">FOOT MODE</div><div class="stat-value" id="modeStat">IDLE</div><div class="stat-note">simulation state</div></div><div class="stat"><div class="stat-label">HAPTIC</div><div class="stat-value" id="hapticStat">3</div><div class="stat-note">terrain profiles</div></div><div class="stat"><div class="stat-label">EST. PARTS</div><div class="stat-value" id="costStat">¥4,160</div><div class="stat-note">editable estimate</div></div></div><div style="height:17px"></div><div class="quick-list"><div class="quick-row"><span>Boot geometry</span><b class="state">READY</b></div><div class="quick-row"><span>Sensor mapping</span><b class="state">EDITABLE</b></div><div class="quick-row"><span>Motion classifier</span><b class="state pending">SIMULATION</b></div><div class="quick-row"><span>Physical hardware</span><b class="state pending">NOT CONNECTED</b></div></div><div class="notice">この画面は設計・シミュレーション用。実機センサーの計測値ではありません。</div></div></div>
     </div>
-  </header>
-
-  <div class="corner corner-tl" aria-hidden="true"></div>
-  <div class="corner corner-tr" aria-hidden="true"></div>
-  <div class="corner corner-bl" aria-hidden="true"></div>
-  <div class="corner corner-br" aria-hidden="true"></div>
-
-  <section class="hero" id="hero" aria-live="polite">
-    <div class="eyebrow" id="eyebrow">A NEW WORLD AWAITS</div>
-    <h1 id="title"><span>NEXUS</span><span class="next">WORLD NEXT</span></h1>
-    <p class="tagline" id="tagline">まだ見ぬ世界が、君を待っている。</p>
-    <div class="actions">
-      <button class="enter-button" id="enterButton" type="button">
-        <span id="buttonLabel">ENTER THE WORLD</span><span class="arrow" aria-hidden="true">→</span>
-      </button>
-      <span class="hint" id="hint">PRESS TO BEGIN YOUR JOURNEY</span>
+    <div class="section-grid">
+      <article class="feature"><div class="feature-icon">◈</div><h3>2D + 3D Design</h3><p>片足のマスターモデルを編集。左右反転で反対側を生成する設計方針。</p></article>
+      <article class="feature"><div class="feature-icon">⌖</div><h3>Sensor Mapping</h3><p>IMU・圧力・距離センサーの候補を配置し、役割と接続先を管理。</p></article>
+      <article class="feature"><div class="feature-icon">⌁</div><h3>Motion Recognition</h3><p>足の高さ・傾き・接地・周期を仮想データで検証。</p></article>
+      <article class="feature"><div class="feature-icon">◉</div><h3>Haptic Profiles</h3><p>靴の特性と地面の材質を別々に管理し、疑似的な触覚表現を設計。</p></article>
+      <article class="feature"><div class="feature-icon">⌘</div><h3>Circuit Planning</h3><p>マイコン・電源・通信・センサー間の構成を整理。</p></article>
+      <article class="feature"><div class="feature-icon">▦</div><h3>Parts & Cost</h3><p>部品候補と参考価格を記録。実際の購入価格ではなく概算値。</p></article>
     </div>
-    <div class="system-message" id="systemMessage" role="status"></div>
   </section>
 
-  <footer class="bottombar">
-    <span class="bottom-note">AN INFINITE FRONTIER / EST. 2089</span>
-    <div class="bottom-right">
-      <span class="coordinates">SECTOR 07 — UNKNOWN SPACE</span>
-      <span>V 1.0.0</span>
-    </div>
-  </footer>
+  <section class="page" id="page-model">
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">3D BOOT EDITOR</div><div class="panel-kicker">MASTER GEOMETRY / RIGHT FOOT</div></div><div><button class="btn small" id="mirrorBtn">⇄ Generate mirrored left</button></div></div><div class="canvas3d" id="model3d"></div><div class="panel-body"><div class="controls-grid"><div class="control-card"><h3>MODEL PARAMETERS</h3><div class="form-row"><label for="soleThickness">靴底の厚さ (mm)</label><input id="soleThickness" type="range" min="8" max="45" value="22"><div class="range-line"><span>8 mm</span><output id="soleThicknessOut">22 mm</output></div></div><div class="form-row"><label for="bootLength">全長 (mm)</label><input id="bootLength" type="range" min="220" max="310" value="270"><div class="range-line"><span>220 mm</span><output id="bootLengthOut">270 mm</output></div></div></div><div class="control-card"><h3>MIRROR WORKFLOW</h3><p class="empty-note">右足のマスター形状を基準に、左足用データを左右反転で生成する。センサーID・配線・座標変換は左右別に保持する。</p><div style="margin-top:12px"><span class="badge cyan" id="mirrorState">LEFT MODEL NOT GENERATED</span></div></div></div></div></div>
+  </section>
 
-  <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-inner"><div class="loader-mark"></div><div class="loader-text">ESTABLISHING CONNECTION</div></div>
-  </div>
+  <section class="page" id="page-blueprint">
+    <div class="workspace"><div class="panel"><div class="panel-head"><div><div class="panel-title">2D BLUEPRINT</div><div class="panel-kicker">TOP VIEW / SENSOR ANCHORS</div></div><span class="badge cyan">RIGHT FOOT</span></div><div class="blueprint"><svg viewBox="0 0 460 430" role="img" aria-label="ブーツ上面設計図"><defs><linearGradient id="bootGrad" x1="0" x2="1"><stop stop-color="#25425c"/><stop offset="1" stop-color="#13263b"/></linearGradient></defs><path class="dimension" d="M80 35V395M72 35H88M72 395H88"/><text class="blueprint-label" x="54" y="215" transform="rotate(-90 54 215)">BOOT LENGTH</text><path d="M180 48 Q155 65 148 110 L139 253 Q134 312 165 360 Q190 397 230 402 Q270 397 295 360 Q326 312 321 253 L312 110 Q305 65 280 48 Q230 26 180 48Z" fill="url(#bootGrad)" stroke="#70dff3" stroke-width="2"/><path d="M179 52 Q230 75 281 52 L292 116 Q230 138 168 116Z" fill="#1d344b" stroke="#54758d"/><path d="M168 118 Q230 145 292 118 L304 267 Q300 326 267 366 Q230 392 193 366 Q160 326 156 267Z" fill="#172b40" stroke="#54758d"/><path d="M156 300 Q230 327 304 300 Q294 365 230 389 Q166 365 156 300Z" class="sole"/><path d="M183 146 Q230 160 277 146 M174 174 Q230 190 286 174 M166 203 Q230 220 294 203" fill="none" stroke="#45657f" stroke-width="2"/><path d="M230 60V378" stroke="#70e8ff" stroke-dasharray="4 6" opacity=".4"/><text class="blueprint-side" x="230" y="20" text-anchor="middle">TOE / FRONT</text><text class="blueprint-side" x="230" y="420" text-anchor="middle">HEEL / REAR</text><text class="blueprint-label" x="335" y="96">INSTEP</text><path d="M292 100H330" class="dimension"/><text class="blueprint-label" x="335" y="250">ARCH</text><path d="M300 246H330" class="dimension"/><text class="blueprint-label" x="335" y="344">HEEL</text><path d="M294 340H330" class="dimension"/><g id="blueprintSensors"></g></svg><div class="model-hint">AMBER MARKERS = SENSOR POSITIONS · SELECT IN SENSOR LAYOUT</div></div></div>
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">DIMENSIONS & NOTES</div><div class="panel-kicker">CONCEPTUAL MEASUREMENTS</div></div></div><div class="panel-body"><div class="form-row"><label>基準足</label><select disabled><option>Right foot / Master</option></select></div><div class="form-row"><label>全長（初期値）</label><input value="270 mm" disabled></div><div class="form-row"><label>靴底厚（初期値）</label><input value="22 mm" disabled></div><div class="form-row"><label>構造メモ</label><input id="structureNote" value="靴底・甲・足首・かかとを独立要素として検討"></div><p class="empty-note">寸法は仮の設計パラメータ。人体寸法や装着者に合わせたフィッティング検証が必要。</p></div></div></div>
+  </section>
 
-  <script src="https://cdn.babylonjs.com/babylon.js"></script>
-  <script>
-    (() => {
-      const canvas = document.getElementById("renderCanvas");
-      const loader = document.getElementById("loader");
-      const hero = document.getElementById("hero");
-      const enterButton = document.getElementById("enterButton");
-      const buttonLabel = document.getElementById("buttonLabel");
-      const hint = document.getElementById("hint");
-      const eyebrow = document.getElementById("eyebrow");
-      const tagline = document.getElementById("tagline");
-      const message = document.getElementById("systemMessage");
-      const soundButton = document.getElementById("soundButton");
-      const soundLabel = document.getElementById("soundLabel");
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let scene;
-      let camera;
-      let gate;
-      let engine;
-      let audioContext;
-      let soundEnabled = false;
-      let started = false;
+  <section class="page" id="page-sensors">
+    <div class="workspace"><div class="panel"><div class="panel-head"><div><div class="panel-title">SENSOR PLACEMENT</div><div class="panel-kicker">SELECT A SENSOR TO ADD / EDIT</div></div><button class="btn primary small" id="addSensorBtn">＋ Add sensor</button></div><div class="blueprint"><svg viewBox="0 0 460 430" role="img" aria-label="センサー配置図"><path d="M180 48 Q155 65 148 110 L139 253 Q134 312 165 360 Q190 397 230 402 Q270 397 295 360 Q326 312 321 253 L312 110 Q305 65 280 48 Q230 26 180 48Z" fill="#172b40" stroke="#70dff3" stroke-width="2"/><path d="M156 300 Q230 327 304 300 Q294 365 230 389 Q166 365 156 300Z" fill="#263e53" stroke="#9aefff" stroke-width="2"/><path d="M230 60V378" stroke="#70e8ff" stroke-dasharray="4 6" opacity=".4"/><text class="blueprint-side" x="230" y="20" text-anchor="middle">TOE / FRONT</text><text class="blueprint-side" x="230" y="420" text-anchor="middle">HEEL / REAR</text><g id="sensorMap"></g></svg><div class="model-hint">CLICK MARKERS TO INSPECT · POSITIONS ARE CONCEPTUAL</div></div></div><div class="panel"><div class="panel-head"><div><div class="panel-title">SENSOR INVENTORY</div><div class="panel-kicker" id="sensorInventoryCount">4 CONFIGURED</div></div></div><div class="panel-body"><div class="sensor-list" id="sensorList"></div><div class="notice">IMUの位置推定は時間とともに誤差が蓄積する。圧力・接地情報や外部トラッキングとの補正を検討する。</div></div></div></div>
+  </section>
 
-      function material(name, color, emissive, alpha = 1) {
-        const mat = new BABYLON.StandardMaterial(name, scene);
-        mat.diffuseColor = BABYLON.Color3.FromHexString(color);
-        mat.emissiveColor = BABYLON.Color3.FromHexString(emissive);
-        mat.alpha = alpha;
-        return mat;
-      }
+  <section class="page" id="page-circuit">
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">ELECTRONICS ARCHITECTURE</div><div class="panel-kicker">CONCEPTUAL BLOCK DIAGRAM · NOT A WIRING SCHEMATIC</div></div><span class="badge">PLANNING</span></div><div class="panel-body"><div class="section-grid" style="margin-top:0"><article class="feature"><div class="feature-icon">⌖</div><h3>Sensor Layer</h3><p>IMU / FSR / Optional distance sensor<br>足の姿勢・加速度・接地情報を取得。</p></article><article class="feature"><div class="feature-icon">▣</div><h3>Microcontroller</h3><p>センサー値の取得、時刻同期、簡易フィルタリング、状態推定。</p></article><article class="feature"><div class="feature-icon">⌁</div><h3>Communication</h3><p>Bluetooth LEなどを候補として検討。通信遅延・切断時の安全状態も設計。</p></article><article class="feature"><div class="feature-icon">◉</div><h3>Haptic Driver</h3><p>振動アクチュエーターの制御。出力上限と停止条件を持たせる。</p></article><article class="feature"><div class="feature-icon">▱</div><h3>Power</h3><p>電池・電源管理・保護回路。充電中の使用など運用条件を明確化。</p></article><article class="feature"><div class="feature-icon">⌂</div><h3>Host / NEXUS</h3><p>PCまたは対応デバイスへ状態を送信し、アバター移動と連携。</p></article></div><div class="notice">この図は機能ブロックの整理用。実配線図・部品定格・電池保護・絶縁設計を確定したものではない。実機回路は安全性と部品仕様を確認して別途設計する。</div></div></div>
+  </section>
 
-      function createScene() {
-        scene = new BABYLON.Scene(engine);
-        scene.clearColor = new BABYLON.Color4(0.012, 0.02, 0.043, 1);
-        scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
-        scene.fogDensity = 0.008;
-        scene.fogColor = new BABYLON.Color3(0.018, 0.035, 0.075);
+  <section class="page" id="page-motion">
+    <div class="workspace"><div class="panel"><div class="panel-head"><div><div class="panel-title">FOOT MOTION SIMULATOR</div><div class="panel-kicker">SYNTHETIC DATA · NOT REAL SENSOR INPUT</div></div><span class="badge cyan" id="motionBadge">IDLE</span></div><div class="panel-body"><div class="sim-display"><div class="foot-state"><b>LEFT FOOT</b><div class="foot-number" id="leftHeight">0.0</div><div class="foot-caption">HEIGHT / cm</div><div class="progress"><i id="leftProgress"></i></div></div><div class="foot-state"><b>RIGHT FOOT</b><div class="foot-number" id="rightHeight">0.0</div><div class="foot-caption">HEIGHT / cm</div><div class="progress"><i id="rightProgress"></i></div></div></div><div class="controls-grid"><div class="control-card"><h3>SIMULATION MODE</h3><div class="form-row"><select id="motionMode"><option value="idle">停止 / Idle</option><option value="walk">歩行 / Walk</option><option value="run">走行 / Run</option><option value="step">足踏み / March</option><option value="jump">ジャンプ / Jump (visual only)</option></select></div><div class="range-line"><span>左右の高さの差</span><output id="heightDiff">0.0 cm</output></div><input id="heightOffset" type="range" min="-12" max="12" value="0"></div><div class="control-card"><h3>RECOGNITION OUTPUT</h3><div class="quick-list"><div class="quick-row"><span>Movement state</span><b class="state" id="recognitionState">IDLE</b></div><div class="quick-row"><span>Step frequency</span><b id="stepFrequency">0.0 Hz</b></div><div class="quick-row"><span>Contact</span><b id="contactState">BOTH</b></div><div class="quick-row"><span>Confidence</span><b id="confidence">—</b></div></div></div></div><div style="display:flex;gap:8px;margin-top:13px"><button class="btn primary" id="playMotion">▶ Start simulation</button><button class="btn" id="stopMotion">■ Stop</button></div></div></div><div class="panel"><div class="panel-head"><div><div class="panel-title">RECOGNITION NOTES</div><div class="panel-kicker">CLASSIFIER DESIGN</div></div></div><div class="panel-body"><p class="empty-note">歩行・走行は、左右の足の周期、加速度の変化、接地状態を組み合わせて推定する。単一の速度しきい値だけで決めない。</p><div class="quick-list"><div class="quick-row"><span>IMU</span><b>姿勢・加速度</b></div><div class="quick-row"><span>Pressure</span><b>接地・荷重傾向</b></div><div class="quick-row"><span>Cycle</span><b>左右交互の周期</b></div><div class="quick-row"><span>Fusion</span><b>複数情報の統合</b></div></div><div class="notice">数値・信頼度はUI動作確認用の模擬値。人体の実際の歩行判定精度を示すものではない。</div></div></div></div>
+  </section>
 
-        camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 2, Math.PI / 2.45, 18, new BABYLON.Vector3(0, 1.1, 0), scene);
-        camera.fov = 0.72;
-        camera.minZ = 0.1;
-        camera.maxZ = 180;
-        camera.attachControl(canvas, true);
-        camera.inputs.clear();
+  <section class="page" id="page-haptics">
+    <div class="workspace"><div class="panel"><div class="panel-head"><div><div class="panel-title">HAPTIC PROFILE EDITOR</div><div class="panel-kicker">FOOTWEAR × TERRAIN = CUE PROFILE</div></div><span class="badge cyan">SIMULATED FEEL</span></div><div class="panel-body"><div class="controls-grid"><div class="control-card"><h3>FOOTWEAR</h3><div class="form-row"><label>アバターの靴</label><select id="shoeType"><option value="sneaker">スニーカー</option><option value="leather">革靴</option><option value="boot">ブーツ</option><option value="slipper">スリッパ</option></select></div><div class="range-line"><span>クッション表現</span><output id="cushionOut">60%</output></div><input id="cushion" type="range" min="0" max="100" value="60"><div class="range-line"><span>接地の硬さ表現</span><output id="stiffnessOut">45%</output></div><input id="stiffness" type="range" min="0" max="100" value="45"></div><div class="control-card"><h3>TERRAIN</h3><div class="form-row"><label>仮想地面</label><select id="terrainType"><option value="grass">草地</option><option value="sand">砂地</option><option value="concrete">コンクリート</option><option value="wood">木の床</option><option value="gravel">砂利</option></select></div><div class="range-line"><span>触覚強度（設計値）</span><output id="intensityOut">35%</output></div><input id="intensity" type="range" min="0" max="100" value="35"></div></div><div class="control-card" style="margin-top:12px"><h3>OUTPUT PREVIEW</h3><div class="quick-list"><div class="quick-row"><span>Profile</span><b id="profileName">Sneaker × Grass</b></div><div class="quick-row"><span>Vibration pattern</span><b id="patternName">Soft / Short</b></div><div class="quick-row"><span>Pressure cue</span><b id="pressureCue">Low</b></div></div><div style="margin-top:12px"><button class="btn primary" id="previewHaptic">▷ Preview pattern</button><span class="muted" style="font-size:10px;margin-left:8px">画面上の視覚プレビューのみ。実機は駆動しません。</span></div><div class="progress"><i id="hapticProgress"></i></div></div></div></div><div class="panel"><div class="panel-head"><div><div class="panel-title">DESIGN PRINCIPLE</div><div class="panel-kicker">SEPARATE PARAMETERS</div></div></div><div class="panel-body"><p class="empty-note">靴の特性と地面の材質を別パラメータとして管理し、組み合わせから振動・圧力の疑似表現を決める。</p><div class="notice">実際の靴の重量・硬さ・クッション性や、地面の変形を完全に再現する機能ではない。強い力で足を動かす仕組みは対象外とし、低強度の触覚表現を前提に設計する。</div></div></div></div>
+  </section>
 
-        const hemi = new BABYLON.HemisphericLight("ambient", new BABYLON.Vector3(0, 1, 0), scene);
-        hemi.intensity = 0.58;
-        const key = new BABYLON.PointLight("gate-light", new BABYLON.Vector3(0, 2, -3), scene);
-        key.diffuse = BABYLON.Color3.FromHexString("#72dfff");
-        key.intensity = 1.8;
-        key.range = 24;
-
-        const glow = new BABYLON.GlowLayer("gate-glow", scene, { blurKernelSize: 64 });
-        glow.intensity = 0.72;
-
-        const groundMat = new BABYLON.StandardMaterial("horizon-mat", scene);
-        groundMat.diffuseColor = new BABYLON.Color3(0.018, 0.032, 0.06);
-        groundMat.emissiveColor = new BABYLON.Color3(0.012, 0.027, 0.052);
-        groundMat.specularColor = new BABYLON.Color3(0.15, 0.35, 0.47);
-        const ground = BABYLON.MeshBuilder.CreateGround("horizon", { width: 180, height: 180, subdivisions: 2 }, scene);
-        ground.position.y = -2.35;
-        ground.material = groundMat;
-
-        const gridMat = new BABYLON.StandardMaterial("grid-mat", scene);
-        gridMat.emissiveColor = BABYLON.Color3.FromHexString("#1c5876");
-        gridMat.diffuseColor = BABYLON.Color3.FromHexString("#102c42");
-        gridMat.alpha = 0.25;
-        for (let i = -10; i <= 10; i++) {
-          const xLine = BABYLON.MeshBuilder.CreateLines("grid-x-" + i, { points: [new BABYLON.Vector3(i * 2, -2.32, -40), new BABYLON.Vector3(i * 2, -2.32, 12)] }, scene);
-          const zLine = BABYLON.MeshBuilder.CreateLines("grid-z-" + i, { points: [new BABYLON.Vector3(-20, -2.32, i * 2 - 12), new BABYLON.Vector3(20, -2.32, i * 2 - 12)] }, scene);
-          xLine.color = BABYLON.Color3.FromHexString("#276887");
-          zLine.color = BABYLON.Color3.FromHexString("#276887");
-          xLine.alpha = 0.25;
-          zLine.alpha = 0.25;
-        }
-
-        const ringMat = material("gate-ring", "#367c9d", "#55dfff");
-        const coreMat = material("gate-core", "#142e4e", "#36aee2", 0.32);
-        const accentMat = material("gate-accent", "#68e6ff", "#6deaff");
-        const darkMat = material("structure", "#182940", "#17334b");
-        gate = new BABYLON.TransformNode("nexus-gate", scene);
-        gate.position = new BABYLON.Vector3(0, 1.35, -4.5);
-
-        const outerRing = BABYLON.MeshBuilder.CreateTorus("outer-ring", { diameter: 7.2, thickness: 0.12, tessellation: 96 }, scene);
-        outerRing.parent = gate;
-        outerRing.material = ringMat;
-        outerRing.rotation.x = Math.PI / 2;
-        const innerRing = BABYLON.MeshBuilder.CreateTorus("inner-ring", { diameter: 6.35, thickness: 0.035, tessellation: 96 }, scene);
-        innerRing.parent = gate;
-        innerRing.material = accentMat;
-
-        const core = BABYLON.MeshBuilder.CreateDisc("portal-core", { radius: 3.14, tessellation: 80, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
-        core.parent = gate;
-        core.position.z = 0.04;
-        core.material = coreMat;
-
-        for (let i = 0; i < 8; i++) {
-          const angle = (Math.PI * 2 * i) / 8;
-          const shard = BABYLON.MeshBuilder.CreateBox("ring-shard-" + i, { width: 0.2, height: 0.72, depth: 0.28 }, scene);
-          shard.parent = gate;
-          shard.position.set(Math.cos(angle) * 3.63, Math.sin(angle) * 3.63, 0);
-          shard.rotation.z = -angle;
-          shard.material = i % 2 ? ringMat : accentMat;
-        }
-
-        for (let i = 0; i < 4; i++) {
-          const pillar = BABYLON.MeshBuilder.CreateBox("monolith-" + i, { width: 0.25 + (i % 2) * 0.11, height: 2.1 + (i % 2) * 1.1, depth: 0.28 }, scene);
-          pillar.position.set((i - 1.5) * 2.25, -0.75, -4 + (i % 2) * 0.4);
-          pillar.material = darkMat;
-          const stripe = BABYLON.MeshBuilder.CreateBox("monolith-light-" + i, { width: 0.025, height: 1.45, depth: 0.3 }, scene);
-          stripe.position.set(pillar.position.x, pillar.position.y + 0.15, pillar.position.z - 0.16);
-          stripe.material = accentMat;
-        }
-
-        const stars = new BABYLON.ParticleSystem("stars", 1400, scene);
-        stars.particleTexture = new BABYLON.Texture("https://assets.babylonjs.com/textures/flare.png", scene);
-        stars.emitter = BABYLON.Vector3.Zero();
-        stars.minEmitBox = new BABYLON.Vector3(-42, -20, -50);
-        stars.maxEmitBox = new BABYLON.Vector3(42, 24, 8);
-        stars.color1 = new BABYLON.Color4(0.57, 0.83, 1, 0.9);
-        stars.color2 = new BABYLON.Color4(0.31, 0.56, 1, 0.75);
-        stars.colorDead = new BABYLON.Color4(0.12, 0.2, 0.36, 0);
-        stars.minSize = 0.025;
-        stars.maxSize = 0.11;
-        stars.minLifeTime = 5;
-        stars.maxLifeTime = 14;
-        stars.emitRate = 110;
-        stars.blendMode = BABYLON.ParticleSystem.BLENDMODE_ADD;
-        stars.gravity = BABYLON.Vector3.Zero();
-        stars.direction1 = new BABYLON.Vector3(0, 0, 0);
-        stars.direction2 = new BABYLON.Vector3(0, 0, 0);
-        stars.minAngularSpeed = 0;
-        stars.maxAngularSpeed = 0;
-        stars.minEmitPower = 0;
-        stars.maxEmitPower = 0;
-        stars.start();
-
-        const dust = new BABYLON.ParticleSystem("portal-dust", 360, scene);
-        dust.particleTexture = new BABYLON.Texture("https://assets.babylonjs.com/textures/flare.png", scene);
-        dust.emitter = new BABYLON.Vector3(0, 1.3, -4.2);
-        dust.minEmitBox = new BABYLON.Vector3(-3.2, -3.2, -0.2);
-        dust.maxEmitBox = new BABYLON.Vector3(3.2, 3.2, 0.2);
-        dust.color1 = new BABYLON.Color4(0.35, 0.85, 1, 0.8);
-        dust.color2 = new BABYLON.Color4(0.5, 0.45, 1, 0.55);
-        dust.colorDead = new BABYLON.Color4(0.2, 0.45, 0.8, 0);
-        dust.minSize = 0.025;
-        dust.maxSize = 0.12;
-        dust.minLifeTime = 1.2;
-        dust.maxLifeTime = 4;
-        dust.emitRate = 42;
-        dust.blendMode = BABYLON.ParticleSystem.BLENDMODE_ADD;
-        dust.gravity = new BABYLON.Vector3(0, 0.08, 0);
-        dust.direction1 = new BABYLON.Vector3(-0.2, -0.3, 0);
-        dust.direction2 = new BABYLON.Vector3(0.2, 0.3, 0);
-        dust.minEmitPower = 0.08;
-        dust.maxEmitPower = 0.28;
-        dust.start();
-
-        let time = 0;
-        scene.onBeforeRenderObservable.add(() => {
-          const dt = engine.getDeltaTime() / 1000;
-          time += dt;
-          gate.rotation.z = Math.sin(time * 0.28) * 0.025;
-          gate.scaling.setAll(1 + Math.sin(time * 0.8) * 0.008);
-          camera.alpha += dt * (started ? 0.06 : 0.018);
-          key.intensity = 1.5 + (Math.sin(time * 1.7) + 1) * 0.25;
-        });
-
-        return scene;
-      }
-
-      function playTone(frequency, duration = 0.16, type = "sine") {
-        if (!soundEnabled) return;
-        audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
-        if (audioContext.state === "suspended") audioContext.resume();
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        oscillator.type = type;
-        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.08, audioContext.currentTime + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-        oscillator.start();
-        oscillator.stop(audioContext.currentTime + duration + 0.03);
-      }
-
-      function finishSequence() {
-        hero.classList.remove("entering");
-        hero.classList.add("complete");
-        eyebrow.textContent = "CONNECTION ESTABLISHED";
-        tagline.textContent = "新たな世界への接続が完了しました。";
-        buttonLabel.textContent = "REPLAY OPENING";
-        hint.textContent = "YOUR JOURNEY STARTS HERE";
-        message.textContent = "NEXUS GATE ONLINE  //  WELCOME, TRAVELER";
-        message.classList.add("visible");
-        enterButton.disabled = false;
-        started = false;
-      }
-
-      function startSequence() {
-        if (started) return;
-        if (hero.classList.contains("complete")) {
-          hero.classList.remove("complete");
-          message.classList.remove("visible");
-          eyebrow.textContent = "A NEW WORLD AWAITS";
-          tagline.textContent = "まだ見ぬ世界が、君を待っている。";
-          buttonLabel.textContent = "ENTER THE WORLD";
-          hint.textContent = "PRESS TO BEGIN YOUR JOURNEY";
-          camera.radius = 18;
-          camera.fov = 0.72;
-        }
-        started = true;
-        enterButton.disabled = true;
-        buttonLabel.textContent = "CONNECTING";
-        hint.textContent = "ESTABLISHING NEXUS LINK...";
-        playTone(420, 0.35, "triangle");
-        window.setTimeout(() => {
-          hero.classList.add("entering");
-          if (!reducedMotion) {
-            BABYLON.Animation.CreateAndStartAnimation("camera-approach", camera, "radius", 30, 95, 18, 5.2, BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT);
-            BABYLON.Animation.CreateAndStartAnimation("camera-focus", camera, "fov", 30, 95, 0.72, 0.52, BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT);
-          } else {
-            camera.radius = 5;
-            camera.fov = 0.52;
-          }
-          playTone(620, 0.55, "sine");
-          window.setTimeout(finishSequence, reducedMotion ? 700 : 5200);
-        }, 500);
-      }
-
-      enterButton.addEventListener("click", startSequence);
-      soundButton.addEventListener("click", () => {
-        soundEnabled = !soundEnabled;
-        soundButton.setAttribute("aria-pressed", String(soundEnabled));
-        soundButton.setAttribute("aria-label", soundEnabled ? "サウンドをオフにする" : "サウンドをオンにする");
-        soundLabel.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
-        playTone(520, 0.12, "triangle");
-      });
-
-      if (typeof BABYLON === "undefined") {
-        loader.classList.add("hidden");
-        message.textContent = "3D SCENE UNAVAILABLE — CHECK YOUR CONNECTION";
-        message.classList.add("visible");
-        enterButton.disabled = true;
-        buttonLabel.textContent = "SCENE UNAVAILABLE";
-        return;
-      }
-
-      try {
-        engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, adaptToDeviceRatio: true });
-        createScene();
-        engine.runRenderLoop(() => scene.render());
-        window.addEventListener("resize", () => engine.resize());
-        window.setTimeout(() => loader.classList.add("hidden"), 700);
-      } catch (error) {
-        console.error("Unable to initialize the NEXUS scene:", error);
-        loader.classList.add("hidden");
-        message.textContent = "3D SCENE UNAVAILABLE — CHECK YOUR WEBGL SUPPORT";
-        message.classList.add("visible");
-        enterButton.disabled = true;
-        buttonLabel.textContent = "SCENE UNAVAILABLE";
-      }
-    })();
-  </script>
+  <section class="page" id="page-bom">
+    <div class="panel"><div class="panel-head"><div><div class="panel-title">BILL OF MATERIALS</div><div class="panel-kicker">REFERENCE ESTIMATE / PER MASTER FOOT PAIRING PLAN</div></div><button class="btn small" id="addPartBtn">＋ Add line</button></div><div class="panel-body"><table class="bom-table"><thead><tr><th>COMPONENT</th><th>QTY</th><th>UNIT EST. (JPY)</th><th>SUBTOTAL</th></tr></thead><tbody id="bomBody"></tbody></table><div style="display:flex;justify-content:flex-end;align-items:center;gap:18px;padding:17px 4px 0"><span class="muted" style="font-size:12px">REFERENCE TOTAL</span><strong style="font:600 27px var(--mono);color:var(--cyan)" id="bomTotal">¥4,160</strong></div><div class="notice">価格は概算の入力例であり、現在の販売価格・在庫を保証しない。送料、工具、基板、ケース、電源、加工費は別途。数量と単価は編集可能。</div></div></div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const state={sensors:[
+    {id:1,name:"6-axis IMU",type:"IMU",zone:"Instep / 甲",x:230,y:100,price:1280},
+    {id:2,name:"6-axis IMU",type:"IMU",zone:"Heel / かかと",x:230,y:340,price:1280},
+    {id:3,name:"FSR pressure",type:"Pressure",zone:"Forefoot / 前足部",x:190,y:285,price:800},
+    {id:4,name:"FSR pressure",type:"Pressure",zone:"Heel / かかと",x:270,y:350,price:800}
+  ],parts:[{name:"6-axis IMU module",qty:2,unit:1280},{name:"FSR pressure sensor",qty:2,unit:800}],mirror:false,mode:"IDLE",sim:false};
+  const pages={overview:["VR BOOTS DESIGN STUDIO","ブーツ本体・電子回路・動作認識・触覚制御を、ブラウザ上で設計する。"],model:["3D MODEL EDITOR","片足マスターの形状を確認し、左右反転モデルを生成する。"],blueprint:["2D BLUEPRINT","上面図を基準に、ブーツ構造と各部の位置関係を整理する。"],sensors:["SENSOR LAYOUT","センサー候補を配置し、設置位置と役割を管理する。"],circuit:["CIRCUIT ARCHITECTURE","センサー・制御基板・通信・電源・触覚出力の機能構成を整理する。"],motion:["MOTION ENGINE","歩行・走行・接地・足の高さを模擬データで検証する。"],haptics:["HAPTIC ENGINE","アバターの靴と仮想地面を組み合わせた触覚表現を設計する。"],bom:["PARTS / BILL OF MATERIALS","必要部品と参考価格を管理する。"]};
+  function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2300)}
+  function money(n){return "¥"+Math.round(n).toLocaleString("ja-JP")}
+  function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("pageTitle").textContent=pages[name][0];$("pageDesc").textContent=pages[name][1];if(name==="model")init3D("model3d");if(name==="overview")init3D("overview3d");}
+  document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+  let renderer,scene,camera,bootGroup,activeCanvas;
+  function makeBoot(){
+    bootGroup=new THREE.Group();
+    const soleMat=new THREE.MeshStandardMaterial({color:0x263f55,metalness:.35,roughness:.55});
+    const upperMat=new THREE.MeshStandardMaterial({color:0x172b40,metalness:.25,roughness:.62});
+    const trimMat=new THREE.MeshStandardMaterial({color:0x65dff5,metalness:.45,roughness:.35,emissive:0x103747});
+    const sole=new THREE.Mesh(new THREE.BoxGeometry(2.05,.22,4.45),soleMat);sole.position.y=.12;bootGroup.add(sole);
+    const foot=new THREE.Mesh(new THREE.BoxGeometry(1.72,.68,3.65),upperMat);foot.position.set(0,.53,-.05);bootGroup.add(foot);
+    const toe=new THREE.Mesh(new THREE.SphereGeometry(.86,24,16),upperMat);toe.scale.set(1,.42,1.12);toe.position.set(0,.53,1.35);bootGroup.add(toe);
+    const ankle=new THREE.Mesh(new THREE.CylinderGeometry(.53,.68,1.18,24),upperMat);ankle.position.set(0,1.28,-1.22);bootGroup.add(ankle);
+    const heel=new THREE.Mesh(new THREE.BoxGeometry(1.52,.8,.82),upperMat);heel.position.set(0,.57,-1.75);bootGroup.add(heel);
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.82,.045,3.8),trimMat);stripe.position.set(0,.255,-.03);bootGroup.add(stripe);
+    for(let i=0;i<4;i++){const lace=new THREE.Mesh(new THREE.BoxGeometry(.72,.035,.055),trimMat);lace.position.set(0,.91,.7-i*.25);bootGroup.add(lace)}
+    const toeMark=new THREE.Mesh(new THREE.BoxGeometry(.5,.035,.035),trimMat);toeMark.position.set(0,.73,2.05);bootGroup.add(toeMark);
+    return bootGroup;
+  }
+  function init3D(id){
+    const host=$(id);if(!host||!window.THREE)return;
+    const canvas=host.tagName==="CANVAS"?host:null;
+    if(host.dataset.ready==="1"){if(renderer)renderer.setSize(host.clientWidth,host.clientHeight,false);return}
+    host.dataset.ready="1";
+    const r=new THREE.WebGLRenderer({canvas:canvas||undefined,antialias:true,alpha:true});
+    if(!canvas){host.innerHTML="";host.appendChild(r.domElement)}
+    r.setPixelRatio(Math.min(devicePixelRatio||1,1.5));r.setSize(host.clientWidth,host.clientHeight,false);r.outputEncoding=THREE.sRGBEncoding;
+    const s=new THREE.Scene();s.background=null;
+    const c=new THREE.PerspectiveCamera(36,host.clientWidth/host.clientHeight,.1,100);c.position.set(5,4.5,6);c.lookAt(0,.6,0);
+    s.add(new THREE.HemisphereLight(0xb9eaff,0x182235,1.45));
+    const key=new THREE.DirectionalLight(0x8beaff,2.1);key.position.set(4,7,5);s.add(key);
+    const fill=new THREE.PointLight(0x397dff,1.1,20);fill.position.set(-4,2,-3);s.add(fill);
+    const grid=new THREE.GridHelper(12,24,0x31516a,0x1b3045);grid.position.y=-.03;s.add(grid);
+    const model=makeBoot();s.add(model);model.rotation.y=-.38;
+    let dragging=false,lastX=0,lastY=0;
+    r.domElement.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;r.domElement.setPointerCapture(e.pointerId)});
+    r.domElement.addEventListener("pointermove",e=>{if(!dragging)return;model.rotation.y+=(e.clientX-lastX)*.009;model.rotation.x=Math.max(-.45,Math.min(.45,model.rotation.x+(e.clientY-lastY)*.005));lastX=e.clientX;lastY=e.clientY});
+    r.domElement.addEventListener("pointerup",()=>dragging=false);r.domElement.addEventListener("pointercancel",()=>dragging=false);
+    r.domElement.addEventListener("wheel",e=>{c.position.multiplyScalar(e.deltaY>0?1.06:.94);e.preventDefault()},{passive:false});
+    const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;r.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix()};new ResizeObserver(resize).observe(host);
+    const animate=()=>{if(!document.body.contains(host))return;requestAnimationFrame(animate);r.render(s,c)};animate();
+    host._view={r,s,c,model};
+    if(id==="overview3d")renderer=r;
+  }
+  document.querySelectorAll(".view-btn").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".view-btn").forEach(x=>x.classList.toggle("active",x===b));const v=$("overview3d")._view;if(!v)return;const c=v.c;if(b.dataset.view==="top")c.position.set(0,9,.01);else if(b.dataset.view==="side")c.position.set(8,2,0);else c.position.set(5,4.5,6);c.lookAt(0,.6,0)}));
+  function renderSensors(){
+    const list=$("sensorList");list.innerHTML="";
+    state.sensors.forEach(s=>{const el=document.createElement("div");el.className="sensor-item";el.innerHTML='<div><strong>'+s.name+'</strong><small>'+s.type+' · '+s.zone+'</small></div><button aria-label="remove sensor">✕</button>';el.querySelector("button").addEventListener("click",()=>{state.sensors=state.sensors.filter(x=>x.id!==s.id);renderSensors();toast("センサーを削除しました")});list.appendChild(el)});
+    $("sensorCount").textContent=state.sensors.length;$("sensorInventoryCount").textContent=state.sensors.length+" CONFIGURED";
+    const group=$("sensorMap"),bp=$("blueprintSensors");[group,bp].forEach(g=>{if(g)g.innerHTML=""});
+    state.sensors.forEach(s=>{[group,bp].forEach(g=>{if(!g)return;const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",s.x);c.setAttribute("cy",s.y);c.setAttribute("r","6");c.setAttribute("class","sensor-dot");c.addEventListener("click",()=>toast(s.name+" · "+s.zone));g.appendChild(c)})});
+  }
+  $("addSensorBtn").addEventListener("click",()=>{const type=prompt("追加するセンサー種別を入力（IMU / Pressure / Distance）","IMU");if(!type)return;const t=type.trim();if(!["IMU","Pressure","Distance"].includes(t)){toast("IMU / Pressure / Distance から選択");return}const id=Math.max(0,...state.sensors.map(s=>s.id))+1;state.sensors.push({id,name:t==="IMU"?"6-axis IMU":t==="Pressure"?"FSR pressure":"Distance sensor",type:t,zone:"Custom position",x:175+(id%4)*34,y:155+(id%3)*54,price:t==="IMU"?1280:t==="Pressure"?800:1200});renderSensors();toast("センサー候補を追加しました")});
+  function renderBOM(){const body=$("bomBody");body.innerHTML="";state.parts.forEach((p,i)=>{const tr=document.createElement("tr");tr.innerHTML='<td>'+p.name+'</td><td><input type="number" min="1" max="99" value="'+p.qty+'" data-i="'+i+'" data-k="qty"></td><td><input type="number" min="0" step="10" value="'+p.unit+'" data-i="'+i+'" data-k="unit"></td><td>'+money(p.qty*p.unit)+'</td>';body.appendChild(tr)});const total=state.parts.reduce((a,p)=>a+p.qty*p.unit,0);$("bomTotal").textContent=money(total);$("costStat").textContent=money(total);body.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{const p=state.parts[+inp.dataset.i];p[inp.dataset.k]=Math.max(inp.dataset.k==="qty"?1:0,+inp.value||0);renderBOM()}))}
+  $("addPartBtn").addEventListener("click",()=>{const name=prompt("部品名");if(!name)return;state.parts.push({name,qty:1,unit:0});renderBOM()});
+  function setMotion(mode){state.mode=mode.toUpperCase();$("modeStat").textContent=state.mode;$("motionBadge").textContent=state.mode;$("recognitionState").textContent=state.mode;$("stepFrequency").textContent=mode==="walk"?"1.8 Hz":mode==="run"?"2.9 Hz":mode==="step"?"1.5 Hz":"0.0 Hz";$("contactState").textContent=mode==="run"?"ALTERNATING":mode==="jump"?"AIR PHASE":"BOTH";$("confidence").textContent=mode==="idle"?"—":"SIMULATED";const offset=+$("heightOffset").value;const a=mode==="idle"?0:mode==="walk"?3.5:mode==="run"?6.5:mode==="step"?4.2:mode==="jump"?10:0;const left=mode==="jump"?a:Math.max(0,a+offset/2),right=mode==="jump"?a:Math.max(0,a-offset/2);$("leftHeight").textContent=left.toFixed(1);$("rightHeight").textContent=right.toFixed(1);$("leftProgress").style.width=Math.min(100,left*8)+"%";$("rightProgress").style.width=Math.min(100,right*8)+"%";$("heightDiff").textContent=offset.toFixed(1)+" cm"}
+  $("motionMode").addEventListener("change",e=>setMotion(e.target.value));$("heightOffset").addEventListener("input",()=>setMotion($("motionMode").value));$("playMotion").addEventListener("click",()=>{state.sim=true;setMotion($("motionMode").value==="idle"?"walk":$("motionMode").value);toast("模擬データを表示中")});$("stopMotion").addEventListener("click",()=>{state.sim=false;$("motionMode").value="idle";setMotion("idle")});
+  function updateHaptic(){const shoe=$("shoeType").value,terrain=$("terrainType").value,c=+$("cushion").value,st=+$("stiffness").value,int=+$("intensity").value;const shoes={sneaker:"Sneaker",leather:"Leather",boot:"Boot",slipper:"Slipper"},terrains={grass:"Grass",sand:"Sand",concrete:"Concrete",wood:"Wood",gravel:"Gravel"};$("cushionOut").textContent=c+"%";$("stiffnessOut").textContent=st+"%";$("intensityOut").textContent=int+"%";$("profileName").textContent=shoes[shoe]+" × "+terrains[terrain];$("patternName").textContent=c>65?"Soft / Cushioned":st>65?"Firm / Defined":"Balanced / Short";$("pressureCue").textContent=int<30?"Low":int<70?"Medium":"High";$("hapticStat").textContent=Object.keys(terrains).length}
+  ["shoeType","terrainType","cushion","stiffness","intensity"].forEach(id=>$(id).addEventListener("input",updateHaptic));$("previewHaptic").addEventListener("click",()=>{const bar=$("hapticProgress");bar.style.width="0%";requestAnimationFrame(()=>bar.style.width=$("intensity").value+"%");toast("触覚プロファイルを画面上でプレビュー")});
+  $("soleThickness").addEventListener("input",e=>$("soleThicknessOut").textContent=e.target.value+" mm");$("bootLength").addEventListener("input",e=>$("bootLengthOut").textContent=e.target.value+" mm");
+  $("mirrorBtn").addEventListener("click",()=>{state.mirror=true;$("mirrorState").textContent="LEFT MODEL GENERATED";$("mirrorState").classList.add("cyan");const v=$("model3d")._view;if(v)v.model.scale.x=-1;toast("左足用の反転モデルを生成しました（概念表示）")});
+  function exportData(){const data={project:"NEXUS WORLD / VR Boots Design Studio",version:"0.1.0",masterSide:"right",mirrorGenerated:state.mirror,geometry:{soleThicknessMm:+$("soleThickness").value,lengthMm:+$("bootLength").value,notes:$("structureNote").value},sensors:state.sensors,parts:state.parts,haptics:{shoe:$("shoeType").value,terrain:$("terrainType").value,cushion:+$("cushion").value,stiffness:+$("stiffness").value,intensity:+$("intensity").value},notice:"Conceptual design data only. Simulation values are synthetic; not validated hardware specifications."};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="vr-boots-design.json";a.click();URL.revokeObjectURL(url);toast("設計データをJSONで書き出しました")}
+  $("exportBtn").addEventListener("click",exportData);
+  $("resetBtn").addEventListener("click",()=>{if(!confirm("設計内容を初期状態に戻しますか？"))return;location.reload()});
+  renderSensors();renderBOM();updateHaptic();setMotion("idle");init3D("overview3d");
+  window.addEventListener("resize",()=>{document.querySelectorAll(".model-stage canvas").forEach(c=>{const v=$("overview3d")._view;if(v){v.r.setSize(c.parentElement.clientWidth,c.parentElement.clientHeight,false)}})});
+})();
+</script>
 </body>
 </html>
