@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#080d17;--panel:#101827;--panel2:#141f31;--line:#25344a;--text:#edf4ff;--muted:#91a1b8;--cyan:#70e8ff;--blue:#5e9eff;--green:#75e0b0;--amber:#ffc878;--red:#ff8585;--mono:'Barlow Condensed',sans-serif;--jp:'Noto Sans JP',sans-serif}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--jp)}body{min-height:100vh;background:radial-gradient(ellipse at 65% -10%,#18304a 0,transparent 42%),var(--bg)}
@@ -28,15 +29,15 @@ button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-te
 .section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.feature{padding:15px;border:1px solid var(--line);background:#101a29;border-radius:10px}.feature-icon{font-size:18px;color:var(--cyan)}.feature h3{font-size:13px;margin:10px 0 5px}.feature p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
 .page{display:none}.page.active{display:block}.workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.8fr);gap:14px}.blueprint{background-color:#0b1523;background-image:linear-gradient(#24364b55 1px,transparent 1px),linear-gradient(90deg,#24364b55 1px,transparent 1px);background-size:24px 24px;min-height:420px;display:grid;place-items:center;position:relative}.blueprint svg{width:min(92%,520px);height:auto;max-height:410px}.boot-shape{fill:#172b40;stroke:#70dff3;stroke-width:2}.sole{fill:#263e53;stroke:#9aefff;stroke-width:2}.sensor-dot{fill:#ffc878;stroke:#fff0ce;stroke-width:1.5;cursor:pointer}.sensor-dot:hover{r:9}.dimension{stroke:#7893ad;stroke-dasharray:4 4;fill:none}.blueprint-label{fill:#b5c7d9;font:11px var(--jp)}.blueprint-side{fill:#70e8ff;font:10px var(--mono);letter-spacing:1px}
 .form-row{display:grid;gap:6px;margin-bottom:14px}.form-row label{font-size:11px;color:#a9bad0}.form-row input,.form-row select{width:100%;border:1px solid #30435a;background:#0b1523;color:var(--text);border-radius:6px;padding:9px 10px;font-size:12px}.sensor-list{display:grid;gap:8px}.sensor-item{padding:10px;border:1px solid var(--line);border-radius:8px;background:#0d1726;display:flex;align-items:center;justify-content:space-between;gap:10px}.sensor-item strong{font-size:12px;display:block}.sensor-item small{color:var(--muted);font-size:10px}.sensor-item button{border:0;background:transparent;color:#92a7bf}
-.canvas3d{height:390px;background:radial-gradient(ellipse at 50% 55%,#1b3b53,#0a1422 75%)}.canvas3d canvas{display:block;width:100%;height:100%}
+.mesh-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:14px;padding:14px}.mesh-viewport{height:480px;position:relative;background:radial-gradient(ellipse at 50% 55%,#1b3b53,#0a1422 75%);overflow:hidden;border:1px solid var(--line);border-radius:9px}.mesh-viewport canvas{width:100%;height:100%;display:block}.mesh-hint{position:absolute;bottom:10px;left:12px;color:#90a8bd;font:10px var(--mono);pointer-events:none}.mesh-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.mesh-side{display:grid;align-content:start;gap:12px}.mesh-coords{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.mesh-coords label{font-size:10px;color:var(--muted)}.mesh-coords input{width:100%;min-width:0;margin-top:5px;padding:7px 5px;background:#0b1523;color:white;border:1px solid var(--line);border-radius:5px}.mesh-coords input:disabled{opacity:.45}.canvas3d{height:390px;background:radial-gradient(ellipse at 50% 55%,#1b3b53,#0a1422 75%)}.canvas3d canvas{display:block;width:100%;height:100%}
 .controls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.control-card{padding:15px;border:1px solid var(--line);border-radius:9px;background:#0d1726}.control-card h3{font-size:12px;margin:0 0 12px}.range-line{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:10px 0 7px}.range-line output{color:var(--cyan);font-family:var(--mono)}input[type=range]{width:100%;accent-color:var(--cyan)}
 .sim-display{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}.foot-state{border:1px solid var(--line);background:#0b1523;border-radius:8px;padding:13px;text-align:center}.foot-state b{font:600 12px var(--mono);letter-spacing:.12em}.foot-number{font:600 28px var(--mono);color:var(--cyan);margin:7px 0}.foot-caption{font-size:10px;color:var(--muted)}
 .progress{height:5px;border-radius:9px;background:#253348;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4a9dca,#7af0dc);transition:width .2s}
 .bom-table{width:100%;border-collapse:collapse;font-size:12px}.bom-table th,.bom-table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}.bom-table th{font:11px var(--mono);letter-spacing:.1em;color:var(--muted)}.bom-table td:last-child,.bom-table th:last-child{text-align:right}.bom-table input{width:74px;background:#0b1523;color:white;border:1px solid var(--line);padding:6px;border-radius:5px;text-align:right}
 .notice{padding:11px 13px;border:1px solid #665236;background:#2b2418;color:#e9c98e;border-radius:8px;font-size:11px;line-height:1.7;margin-top:12px}.muted{color:var(--muted)}.empty-note{font-size:11px;color:var(--muted);line-height:1.7}
 .toast{position:fixed;bottom:22px;right:24px;padding:11px 15px;border:1px solid #38748a;background:#102b3a;color:#c7f7ff;border-radius:8px;font-size:12px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:20}.toast.show{opacity:1;transform:translateY(0)}
-@media(max-width:1000px){.app{grid-template-columns:210px minmax(0,1fr)}.main{padding:0 20px 32px}.overview-grid,.workspace{grid-template-columns:1fr}.section-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:700px){.app{display:block}.sidebar{position:relative;height:auto;padding:13px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:3px 5px 12px}.project-chip,.nav-label,.sidebar-foot{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav button{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px}.nav-icon{display:none}.main{padding:0 13px 28px}.topbar{height:58px}.status{display:none}.page-head{align-items:start;flex-direction:column}.head-badges{justify-content:start}.section-grid{grid-template-columns:1fr}.controls-grid{grid-template-columns:1fr}.model-stage{height:250px}.canvas3d{height:300px}.bom-table{font-size:10px}.bom-table th,.bom-table td{padding:8px 4px}}
+@media(max-width:1000px){.app{grid-template-columns:210px minmax(0,1fr)}.main{padding:0 20px 32px}.overview-grid,.workspace,.mesh-layout{grid-template-columns:1fr}.section-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.mesh-viewport{height:330px}.app{display:block}.sidebar{position:relative;height:auto;padding:13px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:3px 5px 12px}.project-chip,.nav-label,.sidebar-foot{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:3px}.nav button{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px}.nav-icon{display:none}.main{padding:0 13px 28px}.topbar{height:58px}.status{display:none}.page-head{align-items:start;flex-direction:column}.head-badges{justify-content:start}.section-grid{grid-template-columns:1fr}.controls-grid{grid-template-columns:1fr}.model-stage{height:250px}.canvas3d{height:300px}.bom-table{font-size:10px}.bom-table th,.bom-table td{padding:8px 4px}}
 </style>
 </head>
 <body>
@@ -48,6 +49,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-te
   <nav class="nav" id="navigation">
     <button class="active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
     <button data-page="model"><span class="nav-icon">◈</span>3D Model</button>
+    <button data-page="mesh"><span class="nav-icon">▧</span>Mesh Editor</button>
     <button data-page="blueprint"><span class="nav-icon">▤</span>2D Blueprint</button>
     <button data-page="sensors"><span class="nav-icon">⌖</span>Sensor Layout</button>
     <button data-page="circuit"><span class="nav-icon">⌘</span>Circuit</button>
@@ -78,6 +80,38 @@ button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-te
 
   <section class="page" id="page-model">
     <div class="panel"><div class="panel-head"><div><div class="panel-title">3D BOOT EDITOR</div><div class="panel-kicker">MASTER GEOMETRY / RIGHT FOOT</div></div><div><button class="btn small" id="mirrorBtn">⇄ Generate mirrored left</button></div></div><div class="canvas3d" id="model3d"></div><div class="panel-body"><div class="controls-grid"><div class="control-card"><h3>MODEL PARAMETERS</h3><div class="form-row"><label for="soleThickness">靴底の厚さ (mm)</label><input id="soleThickness" type="range" min="8" max="45" value="22"><div class="range-line"><span>8 mm</span><output id="soleThicknessOut">22 mm</output></div></div><div class="form-row"><label for="bootLength">全長 (mm)</label><input id="bootLength" type="range" min="220" max="310" value="270"><div class="range-line"><span>220 mm</span><output id="bootLengthOut">270 mm</output></div></div></div><div class="control-card"><h3>MIRROR WORKFLOW</h3><p class="empty-note">右足のマスター形状を基準に、左足用データを左右反転で生成する。センサーID・配線・座標変換は左右別に保持する。</p><div style="margin-top:12px"><span class="badge cyan" id="mirrorState">LEFT MODEL NOT GENERATED</span></div></div></div></div></div>
+  </section>
+
+
+  <section class="page" id="page-mesh">
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">PARAMETRIC MESH WORKBENCH</div><div class="panel-kicker">GENERATE · INSPECT · EDIT VERTICES · EXPORT GLB</div></div><span class="badge cyan" id="meshStatus">MESH READY</span></div>
+      <div class="mesh-layout">
+        <div>
+          <div class="mesh-viewport" id="meshViewport"><div class="mesh-hint">DRAG TO ROTATE · SCROLL TO ZOOM · CLICK A VERTEX TO SELECT</div></div>
+          <div class="mesh-toolbar">
+            <button class="btn small primary" id="generateMesh">Generate mesh</button>
+            <button class="btn small" id="wireToggle">Wireframe: OFF</button>
+            <button class="btn small" id="vertexToggle">Vertices: ON</button>
+            <button class="btn small" id="glbExport">Export GLB ↓</button>
+          </div>
+        </div>
+        <div class="mesh-side">
+          <div class="control-card"><h3>PARAMETRIC GENERATOR</h3>
+            <div class="range-line"><span>Boot length</span><output id="meshLengthOut">270 mm</output></div><input id="meshLength" type="range" min="220" max="310" value="270">
+            <div class="range-line"><span>Forefoot width</span><output id="meshWidthOut">96 mm</output></div><input id="meshWidth" type="range" min="75" max="125" value="96">
+            <div class="range-line"><span>Upper height</span><output id="meshHeightOut">72 mm</output></div><input id="meshHeight" type="range" min="45" max="120" value="72">
+            <div class="range-line"><span>Sole thickness</span><output id="meshSoleOut">22 mm</output></div><input id="meshSole" type="range" min="8" max="45" value="22">
+          </div>
+          <div class="control-card"><h3>SELECTED VERTEX</h3>
+            <div class="empty-note" id="vertexSelection">頂点をクリックして選択。</div>
+            <div class="mesh-coords"><label>X <input id="vertexX" type="number" step="0.01" disabled></label><label>Y <input id="vertexY" type="number" step="0.01" disabled></label><label>Z <input id="vertexZ" type="number" step="0.01" disabled></label></div>
+            <button class="btn small" id="applyVertex" disabled>Apply vertex coordinates</button>
+          </div>
+          <div class="notice">これは設計用の概念メッシュ。寸法は仮のスケールで、人体適合・強度・製造可能性を検証したCADデータではない。</div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="page" id="page-blueprint">
@@ -116,10 +150,10 @@ button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-te
     {id:3,name:"FSR pressure",type:"Pressure",zone:"Forefoot / 前足部",x:190,y:285,price:800},
     {id:4,name:"FSR pressure",type:"Pressure",zone:"Heel / かかと",x:270,y:350,price:800}
   ],parts:[{name:"6-axis IMU module",qty:2,unit:1280},{name:"FSR pressure sensor",qty:2,unit:800}],mirror:false,mode:"IDLE",sim:false};
-  const pages={overview:["VR BOOTS DESIGN STUDIO","ブーツ本体・電子回路・動作認識・触覚制御を、ブラウザ上で設計する。"],model:["3D MODEL EDITOR","片足マスターの形状を確認し、左右反転モデルを生成する。"],blueprint:["2D BLUEPRINT","上面図を基準に、ブーツ構造と各部の位置関係を整理する。"],sensors:["SENSOR LAYOUT","センサー候補を配置し、設置位置と役割を管理する。"],circuit:["CIRCUIT ARCHITECTURE","センサー・制御基板・通信・電源・触覚出力の機能構成を整理する。"],motion:["MOTION ENGINE","歩行・走行・接地・足の高さを模擬データで検証する。"],haptics:["HAPTIC ENGINE","アバターの靴と仮想地面を組み合わせた触覚表現を設計する。"],bom:["PARTS / BILL OF MATERIALS","必要部品と参考価格を管理する。"]};
+  const pages={overview:["VR BOOTS DESIGN STUDIO","ブーツ本体・電子回路・動作認識・触覚制御を、ブラウザ上で設計する。"],model:["3D MODEL EDITOR","片足マスターの形状を確認し、左右反転モデルを生成する。"],mesh:["MESH EDITOR","パラメトリック生成したメッシュの頂点を編集し、GLBで書き出す。"],blueprint:["2D BLUEPRINT","上面図を基準に、ブーツ構造と各部の位置関係を整理する。"],sensors:["SENSOR LAYOUT","センサー候補を配置し、設置位置と役割を管理する。"],circuit:["CIRCUIT ARCHITECTURE","センサー・制御基板・通信・電源・触覚出力の機能構成を整理する。"],motion:["MOTION ENGINE","歩行・走行・接地・足の高さを模擬データで検証する。"],haptics:["HAPTIC ENGINE","アバターの靴と仮想地面を組み合わせた触覚表現を設計する。"],bom:["PARTS / BILL OF MATERIALS","必要部品と参考価格を管理する。"]};
   function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2300)}
   function money(n){return "¥"+Math.round(n).toLocaleString("ja-JP")}
-  function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("pageTitle").textContent=pages[name][0];$("pageDesc").textContent=pages[name][1];if(name==="model")init3D("model3d");if(name==="overview")init3D("overview3d");}
+  function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("pageTitle").textContent=pages[name][0];$("pageDesc").textContent=pages[name][1];if(name==="model")init3D("model3d");if(name==="mesh")initMeshLab();if(name==="overview")init3D("overview3d");}
   document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
   let renderer,scene,camera,bootGroup,activeCanvas;
   function makeBoot(){
@@ -163,6 +197,62 @@ button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-te
     if(id==="overview3d")renderer=r;
   }
   document.querySelectorAll(".view-btn").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".view-btn").forEach(x=>x.classList.toggle("active",x===b));const v=$("overview3d")._view;if(!v)return;const c=v.c;if(b.dataset.view==="top")c.position.set(0,9,.01);else if(b.dataset.view==="side")c.position.set(8,2,0);else c.position.set(5,4.5,6);c.lookAt(0,.6,0)}));
+
+  let meshLab=null,meshVertices=[],meshFaces=[],selectedVertex=-1,showWire=false,showVertices=true;
+  function buildBootMesh(){
+    const len=+ $("meshLength").value/100, wid=+$("meshWidth").value/100, h=+$("meshHeight").value/100, sole=+$("meshSole").value/100;
+    const rings=[
+      [-len*.50,.34*wid,.32*h,.42*h],[-len*.39,.46*wid,.42*h,.40*h],[-len*.20,.50*wid,.48*h,.37*h],
+      [0,.49*wid,.50*h,.34*h],[len*.20,.43*wid,.48*h,.32*h],[len*.36,.35*wid,.42*h,.31*h],[len*.46,.29*wid,.34*h,.30*h]
+    ];
+    const seg=16;meshVertices=[];meshFaces=[];
+    rings.forEach(([z,w,hh,cy])=>{for(let j=0;j<seg;j++){const a=j/seg*Math.PI*2;meshVertices.push([Math.cos(a)*w,sole+cy+Math.sin(a)*hh,z])}});
+    for(let r=0;r<rings.length-1;r++)for(let j=0;j<seg;j++){const a=r*seg+j,b=r*seg+(j+1)%seg,c=(r+1)*seg+(j+1)%seg,d=(r+1)*seg+j;meshFaces.push([a,b,d],[b,c,d])}
+    const front=meshVertices.length;meshVertices.push([0,sole+rings[0][3],rings[0][0]]);
+    const back=meshVertices.length;meshVertices.push([0,sole+rings[rings.length-1][3],rings[rings.length-1][0]]);
+    for(let j=0;j<seg;j++){meshFaces.push([front,(j+1)%seg,j]);const a=(rings.length-1)*seg+j,b=(rings.length-1)*seg+(j+1)%seg;meshFaces.push([back,a,b])}
+    selectedVertex=-1;renderMeshGeometry();
+  }
+  function renderMeshGeometry(){
+    if(!meshLab)return;
+    const positions=meshVertices.flat(),indices=meshFaces.flat();
+    const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();
+    if(meshLab.upper){meshLab.group.remove(meshLab.upper);meshLab.upper.geometry.dispose()}
+    const mat=new THREE.MeshStandardMaterial({color:0x1c4058,metalness:.22,roughness:.58,wireframe:showWire,side:THREE.DoubleSide});
+    meshLab.upper=new THREE.Mesh(geo,mat);meshLab.upper.name="Boot_Upper_Mesh";meshLab.group.add(meshLab.upper);
+    if(meshLab.points){meshLab.group.remove(meshLab.points);meshLab.points.geometry.dispose();meshLab.points.material.dispose()}
+    const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    meshLab.points=new THREE.Points(pg,new THREE.PointsMaterial({color:0x83efff,size:.065,sizeAttenuation:true}));meshLab.points.visible=showVertices;meshLab.group.add(meshLab.points);
+    $("meshStatus").textContent=meshVertices.length+" VERTICES / "+meshFaces.length+" FACES";
+    $("vertexSelection").textContent=selectedVertex<0?"頂点をクリックして選択。":"Vertex #"+selectedVertex+" selected";
+    ["X","Y","Z"].forEach((axis,i)=>{const el=$("vertex"+axis);el.disabled=selectedVertex<0;el.value=selectedVertex<0?"":meshVertices[selectedVertex][i].toFixed(3)});
+    $("applyVertex").disabled=selectedVertex<0;
+  }
+  function initMeshLab(){
+    if(meshLab)return;
+    const host=$("meshViewport");if(!window.THREE||!host)return;
+    const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,1.5));r.setSize(host.clientWidth,host.clientHeight);host.appendChild(r.domElement);
+    const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(38,host.clientWidth/host.clientHeight,.1,100);c.position.set(3.5,2.8,4.5);c.lookAt(0,.5,0);
+    s.add(new THREE.HemisphereLight(0xc8eaff,0x192437,1.5));const light=new THREE.DirectionalLight(0x9ceeff,2);light.position.set(4,7,5);s.add(light);
+    const grid=new THREE.GridHelper(7,28,0x31516a,0x1b3045);grid.position.y=-.01;s.add(grid);
+    const group=new THREE.Group();s.add(group);
+    const sole=new THREE.Mesh(new THREE.BoxGeometry(.98,.16,2.7),new THREE.MeshStandardMaterial({color:0x263f55,roughness:.72}));sole.position.y=.08;sole.name="Boot_Sole";group.add(sole);
+    meshLab={renderer:r,scene:s,camera:c,group,sole,upper:null,points:null};
+    let down=false,px=0,py=0;const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+    r.domElement.addEventListener("pointerdown",e=>{down=true;px=e.clientX;py=e.clientY;r.domElement.setPointerCapture(e.pointerId)});
+    r.domElement.addEventListener("pointermove",e=>{if(!down)return;group.rotation.y+=(e.clientX-px)*.008;group.rotation.x=Math.max(-.4,Math.min(.4,group.rotation.x+(e.clientY-py)*.004));px=e.clientX;py=e.clientY});
+    r.domElement.addEventListener("pointerup",e=>{if(!down)return;down=false;if(Math.abs(e.clientX-px)+Math.abs(e.clientY-py)>8)return;const rect=r.domElement.getBoundingClientRect();mouse.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(mouse,c);const hit=meshLab.points?ray.intersectObject(meshLab.points):[];if(hit.length){selectedVertex=hit[0].index;renderMeshGeometry()}});
+    r.domElement.addEventListener("wheel",e=>{c.position.multiplyScalar(e.deltaY>0?1.06:.94);e.preventDefault()},{passive:false});
+    new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;r.setSize(w,h);c.aspect=w/h;c.updateProjectionMatrix()}).observe(host);
+    const animate=()=>{if(!document.body.contains(host))return;requestAnimationFrame(animate);r.render(s,c)};animate();buildBootMesh();
+  }
+  ["meshLength","meshWidth","meshHeight","meshSole"].forEach(id=>$(id).addEventListener("input",()=>{const out={meshLength:"meshLengthOut",meshWidth:"meshWidthOut",meshHeight:"meshHeightOut",meshSole:"meshSoleOut"}[id];$(out).textContent=$(id).value+" mm"}));
+  $("generateMesh").addEventListener("click",()=>{buildBootMesh();toast("パラメトリックメッシュを再生成しました")});
+  $("wireToggle").addEventListener("click",()=>{showWire=!showWire;$("wireToggle").textContent="Wireframe: "+(showWire?"ON":"OFF");if(meshLab?.upper)meshLab.upper.material.wireframe=showWire});
+  $("vertexToggle").addEventListener("click",()=>{showVertices=!showVertices;$("vertexToggle").textContent="Vertices: "+(showVertices?"ON":"OFF");if(meshLab?.points)meshLab.points.visible=showVertices});
+  $("applyVertex").addEventListener("click",()=>{if(selectedVertex<0)return;meshVertices[selectedVertex]=[$("vertexX").value,$("vertexY").value,$("vertexZ").value].map(Number);renderMeshGeometry();toast("頂点座標を更新しました")});
+  $("glbExport").addEventListener("click",()=>{if(!window.GLTFExporter||!meshLab){toast("GLB exporterを読み込めません");return}const exporter=new THREE.GLTFExporter();exporter.parse(meshLab.group,result=>{const blob=new Blob([result],{type:"model/gltf-binary"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="NEXUS_VR_Boot.glb";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("GLBを書き出しました")},err=>{console.error(err);toast("GLB export failed")},{binary:true});});
+
   function renderSensors(){
     const list=$("sensorList");list.innerHTML="";
     state.sensors.forEach(s=>{const el=document.createElement("div");el.className="sensor-item";el.innerHTML='<div><strong>'+s.name+'</strong><small>'+s.type+' · '+s.zone+'</small></div><button aria-label="remove sensor">✕</button>';el.querySelector("button").addEventListener("click",()=>{state.sensors=state.sensors.filter(x=>x.id!==s.id);renderSensors();toast("センサーを削除しました")});list.appendChild(el)});
