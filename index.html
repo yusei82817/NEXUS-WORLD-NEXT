@@ -238,10 +238,10 @@ button,input,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-te
     const group=new THREE.Group();s.add(group);
     const sole=new THREE.Mesh(new THREE.BoxGeometry(.98,.16,2.7),new THREE.MeshStandardMaterial({color:0x263f55,roughness:.72}));sole.position.y=.08;sole.name="Boot_Sole";group.add(sole);
     meshLab={renderer:r,scene:s,camera:c,group,sole,upper:null,points:null};
-    let down=false,px=0,py=0;const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
-    r.domElement.addEventListener("pointerdown",e=>{down=true;px=e.clientX;py=e.clientY;r.domElement.setPointerCapture(e.pointerId)});
+    let down=false,px=0,py=0,startX=0,startY=0;const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+    r.domElement.addEventListener("pointerdown",e=>{down=true;px=e.clientX;py=e.clientY;startX=e.clientX;startY=e.clientY;r.domElement.setPointerCapture(e.pointerId)});
     r.domElement.addEventListener("pointermove",e=>{if(!down)return;group.rotation.y+=(e.clientX-px)*.008;group.rotation.x=Math.max(-.4,Math.min(.4,group.rotation.x+(e.clientY-py)*.004));px=e.clientX;py=e.clientY});
-    r.domElement.addEventListener("pointerup",e=>{if(!down)return;down=false;if(Math.abs(e.clientX-px)+Math.abs(e.clientY-py)>8)return;const rect=r.domElement.getBoundingClientRect();mouse.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(mouse,c);const hit=meshLab.points?ray.intersectObject(meshLab.points):[];if(hit.length){selectedVertex=hit[0].index;renderMeshGeometry()}});
+    r.domElement.addEventListener("pointerup",e=>{if(!down)return;down=false;if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>8)return;const rect=r.domElement.getBoundingClientRect();mouse.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(mouse,c);const hit=meshLab.points?ray.intersectObject(meshLab.points):[];if(hit.length){selectedVertex=hit[0].index;renderMeshGeometry()}});
     r.domElement.addEventListener("wheel",e=>{c.position.multiplyScalar(e.deltaY>0?1.06:.94);e.preventDefault()},{passive:false});
     new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;r.setSize(w,h);c.aspect=w/h;c.updateProjectionMatrix()}).observe(host);
     const animate=()=>{if(!document.body.contains(host))return;requestAnimationFrame(animate);r.render(s,c)};animate();buildBootMesh();
