@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050811">
+  <meta name="description" content="NEXUS WORLD NEXT — 未知の世界へ接続する。">
+  <title>NEXUS WORLD NEXT — Beyond the known</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f1f5ff;
+      --muted: #8d9ab4;
+      --cyan: #79edff;
+      --line: rgba(170, 205, 255, .16);
+      --mono: "Barlow Condensed", sans-serif;
+      --jp: "Noto Sans JP", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { width: 100%; height: 100%; margin: 0; }
+
+    body {
+      overflow: hidden;
+      background: #050811;
+      color: var(--ink);
+      font-family: var(--jp);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+
+    .world, #renderCanvas, .vignette, .grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .world { overflow: hidden; background: radial-gradient(ellipse at 50% 56%, #162b4c 0%, #091222 38%, #050811 76%); }
+    #renderCanvas { display: block; outline: none; }
+
+    .vignette {
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(4, 8, 17, .56), transparent 25%, transparent 75%, rgba(4, 8, 17, .45)),
+        linear-gradient(0deg, rgba(4, 8, 17, .88), transparent 32%, transparent 76%, rgba(4, 8, 17, .58)),
+        radial-gradient(ellipse at center, transparent 34%, rgba(3, 6, 14, .4) 100%);
+    }
+
+    .grain {
+      z-index: 2;
+      pointer-events: none;
+      opacity: .13;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+    }
+
+    .topbar, .bottombar {
+      position: fixed;
+      z-index: 4;
+      left: clamp(24px, 5vw, 76px);
+      right: clamp(24px, 5vw, 76px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar { top: 31px; }
+    .bottombar { bottom: 28px; }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(240, 247, 255, .9);
+      font: 500 14px/1 var(--mono);
+      letter-spacing: .22em;
+    }
+
+    .mark {
+      width: 24px;
+      height: 24px;
+      position: relative;
+      border: 1px solid rgba(121, 237, 255, .72);
+      transform: rotate(45deg);
+    }
+
+    .mark::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid var(--cyan);
+      opacity: .7;
+    }
+
+    .top-right, .bottom-right {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      color: var(--muted);
+      font: 400 11px/1 var(--mono);
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .status { display: inline-flex; align-items: center; gap: 9px; }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    .sound-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      border: 0;
+      padding: 8px 0;
+      color: #b7c3d9;
+      background: transparent;
+      cursor: pointer;
+      font: 400 11px/1 var(--mono);
+      letter-spacing: .14em;
+    }
+
+    .sound-bars { display: inline-flex; align-items: center; gap: 2px; height: 13px; }
+    .sound-bars i { width: 2px; height: 5px; background: var(--cyan); opacity: .8; }
+    .sound-button[aria-pressed="true"] .sound-bars i { animation: equalize .65s ease-in-out infinite alternate; }
+    .sound-bars i:nth-child(2) { animation-delay: .18s; height: 10px; }
+    .sound-bars i:nth-child(3) { animation-delay: .32s; height: 7px; }
+    .sound-button[aria-pressed="false"] .sound-bars i { height: 2px; animation: none; opacity: .45; }
+
+    .hero {
+      position: fixed;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      width: min(940px, calc(100% - 40px));
+      text-align: center;
+      transform: translate(-50%, -48%);
+      transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.7,.2,1);
+    }
+
+    .eyebrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 19px;
+      color: var(--cyan);
+      font: 500 11px/1 var(--mono);
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      animation: rise .9s .15s both;
+    }
+
+    .eyebrow::before, .eyebrow::after { content: ""; width: 31px; height: 1px; background: rgba(121, 237, 255, .5); }
+
+    h1 {
+      margin: 0;
+      color: #f4f7ff;
+      font: 300 clamp(54px, 10.4vw, 126px)/.88 var(--mono);
+      letter-spacing: .045em;
+      text-shadow: 0 0 50px rgba(111, 190, 255, .18);
+      animation: rise 1s .25s both;
+    }
+
+    h1 span { display: block; }
+    h1 .next {
+      margin-top: 12px;
+      color: transparent;
+      font-size: .59em;
+      font-weight: 400;
+      letter-spacing: .46em;
+      -webkit-text-stroke: 1px rgba(191, 224, 255, .78);
+      text-shadow: none;
+    }
+
+    .tagline {
+      margin: 25px 0 0;
+      color: rgba(220, 230, 247, .76);
+      font-size: clamp(12px, 1.35vw, 15px);
+      font-weight: 300;
+      letter-spacing: .36em;
+      animation: rise 1s .4s both;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      margin-top: 43px;
+      animation: rise 1s .55s both;
+    }
+
+    .enter-button {
+      position: relative;
+      display: inline-flex;
+      min-width: 244px;
+      height: 54px;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(121, 237, 255, .72);
+      color: #f0fbff;
+      background: rgba(9, 25, 42, .55);
+      cursor: pointer;
+      font: 500 13px/1 var(--mono);
+      letter-spacing: .22em;
+      transition: color .25s, border-color .25s, box-shadow .25s, background .25s;
+      backdrop-filter: blur(8px);
+    }
+
+    .enter-button::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background: linear-gradient(110deg, transparent 12%, rgba(83, 219, 255, .32), transparent 82%);
+      transform: translateX(-105%);
+      transition: transform .45s ease;
+    }
+
+    .enter-button:hover, .enter-button:focus-visible {
+      border-color: #b6f7ff;
+      background: rgba(13, 46, 67, .72);
+      box-shadow: 0 0 32px rgba(53, 201, 255, .23), inset 0 0 18px rgba(53, 201, 255, .08);
+      outline: none;
+    }
+
+    .enter-button:hover::before, .enter-button:focus-visible::before { transform: translateX(105%); }
+    .enter-button:disabled { cursor: wait; opacity: .72; }
+    .arrow { color: var(--cyan); font-size: 19px; transition: transform .25s; }
+    .enter-button:hover .arrow { transform: translateX(4px); }
+    .hint { color: rgba(165, 181, 207, .62); font: 400 10px/1 var(--mono); letter-spacing: .18em; }
+
+    .system-message {
+      min-height: 16px;
+      margin-top: 18px;
+      color: var(--cyan);
+      font: 400 11px/1.5 var(--mono);
+      letter-spacing: .18em;
+      opacity: 0;
+      transition: opacity .4s;
+    }
+
+    .system-message.visible { opacity: .9; }
+    .hero.entering { opacity: 0; transform: translate(-50%, -54%) scale(.96); pointer-events: none; }
+    .hero.complete { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+    .hero.complete .eyebrow, .hero.complete h1, .hero.complete .tagline, .hero.complete .actions { animation: none; }
+
+    .corner {
+      position: fixed;
+      z-index: 4;
+      width: 30px;
+      height: 30px;
+      pointer-events: none;
+      opacity: .62;
+    }
+    .corner-tl { top: 104px; left: clamp(24px, 5vw, 76px); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .corner-tr { top: 104px; right: clamp(24px, 5vw, 76px); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
+    .corner-bl { bottom: 90px; left: clamp(24px, 5vw, 76px); border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .corner-br { bottom: 90px; right: clamp(24px, 5vw, 76px); border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+
+    .bottom-note { font: 400 10px/1 var(--mono); letter-spacing: .16em; color: rgba(157, 174, 202, .58); }
+    .coordinates { color: rgba(157, 174, 202, .62); }
+
+    .loader {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #050811;
+      transition: opacity .8s ease, visibility .8s;
+    }
+    .loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-inner { text-align: center; }
+    .loader-mark {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 20px;
+      border: 1px solid rgba(121, 237, 255, .7);
+      transform: rotate(45deg);
+      animation: loader-spin 2s linear infinite;
+    }
+    .loader-mark::after { content: ""; display: block; inset: 7px; position: relative; width: 20px; height: 20px; border: 1px solid rgba(121, 237, 255, .35); }
+    .loader-text { color: #a7bdd3; font: 400 10px/1 var(--mono); letter-spacing: .32em; }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes blink { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    @keyframes equalize { from { transform: scaleY(.4); } to { transform: scaleY(1); } }
+    @keyframes loader-spin { to { transform: rotate(405deg); } }
+
+    @media (max-width: 600px) {
+      .topbar { top: 22px; }
+      .top-right { gap: 0; }
+      .top-right .status { font-size: 9px; }
+      .wordmark { font-size: 12px; }
+      .hero { transform: translate(-50%, -46%); }
+      .hero.entering { transform: translate(-50%, -52%) scale(.96); }
+      .tagline { letter-spacing: .22em; }
+      .actions { margin-top: 34px; }
+      .bottombar { bottom: 19px; }
+      .bottom-right { display: none; }
+      .corner-tl, .corner-tr { top: 76px; }
+      .corner-bl, .corner-br { bottom: 68px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="world" aria-label="NEXUS WORLD NEXT オープニング">
+    <canvas id="renderCanvas" aria-label="星空に浮かぶネクサスゲート"></canvas>
+  </main>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="wordmark"><span class="mark" aria-hidden="true"></span><span>NEXUS / 01</span></div>
+    <div class="top-right">
+      <span class="status"><i class="status-dot" aria-hidden="true"></i> SYSTEM ONLINE</span>
+      <button class="sound-button" id="soundButton" type="button" aria-pressed="false" aria-label="サウンドをオンにする">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="soundLabel">SOUND OFF</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="corner corner-tl" aria-hidden="true"></div>
+  <div class="corner corner-tr" aria-hidden="true"></div>
+  <div class="corner corner-bl" aria-hidden="true"></div>
+  <div class="corner corner-br" aria-hidden="true"></div>
+
+  <section class="hero" id="hero" aria-live="polite">
+    <div class="eyebrow" id="eyebrow">A NEW WORLD AWAITS</div>
+    <h1 id="title"><span>NEXUS</span><span class="next">WORLD NEXT</span></h1>
+    <p class="tagline" id="tagline">まだ見ぬ世界が、君を待っている。</p>
+    <div class="actions">
+      <button class="enter-button" id="enterButton" type="button">
+        <span id="buttonLabel">ENTER THE WORLD</span><span class="arrow" aria-hidden="true">→</span>
+      </button>
+      <span class="hint" id="hint">PRESS TO BEGIN YOUR JOURNEY</span>
+    </div>
+    <div class="system-message" id="systemMessage" role="status"></div>
+  </section>
+
+  <footer class="bottombar">
+    <span class="bottom-note">AN INFINITE FRONTIER / EST. 2089</span>
+    <div class="bottom-right">
+      <span class="coordinates">SECTOR 07 — UNKNOWN SPACE</span>
+      <span>V 1.0.0</span>
+    </div>
+  </footer>
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-inner"><div class="loader-mark"></div><div class="loader-text">ESTABLISHING CONNECTION</div></div>
+  </div>
+
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script>
+    (() => {
+      const canvas = document.getElementById("renderCanvas");
+      const loader = document.getElementById("loader");
+      const hero = document.getElementById("hero");
+      const enterButton = document.getElementById("enterButton");
+      const buttonLabel = document.getElementById("buttonLabel");
+      const hint = document.getElementById("hint");
+      const eyebrow = document.getElementById("eyebrow");
+      const tagline = document.getElementById("tagline");
+      const message = document.getElementById("systemMessage");
+      const soundButton = document.getElementById("soundButton");
+      const soundLabel = document.getElementById("soundLabel");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let scene;
+      let camera;
+      let gate;
+      let engine;
+      let audioContext;
+      let soundEnabled = false;
+      let started = false;
+
+      function material(name, color, emissive, alpha = 1) {
+        const mat = new BABYLON.StandardMaterial(name, scene);
+        mat.diffuseColor = BABYLON.Color3.FromHexString(color);
+        mat.emissiveColor = BABYLON.Color3.FromHexString(emissive);
+        mat.alpha = alpha;
+        return mat;
+      }
+
+      function createScene() {
+        scene = new BABYLON.Scene(engine);
+        scene.clearColor = new BABYLON.Color4(0.012, 0.02, 0.043, 1);
+        scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+        scene.fogDensity = 0.008;
+        scene.fogColor = new BABYLON.Color3(0.018, 0.035, 0.075);
+
+        camera = new BABYLON.ArcRotateCamera("camera", -Math.PI / 2, Math.PI / 2.45, 18, new BABYLON.Vector3(0, 1.1, 0), scene);
+        camera.fov = 0.72;
+        camera.minZ = 0.1;
+        camera.maxZ = 180;
+        camera.attachControl(canvas, true);
+        camera.inputs.clear();
+
+        const hemi = new BABYLON.HemisphericLight("ambient", new BABYLON.Vector3(0, 1, 0), scene);
+        hemi.intensity = 0.58;
+        const key = new BABYLON.PointLight("gate-light", new BABYLON.Vector3(0, 2, -3), scene);
+        key.diffuse = BABYLON.Color3.FromHexString("#72dfff");
+        key.intensity = 1.8;
+        key.range = 24;
+
+        const glow = new BABYLON.GlowLayer("gate-glow", scene, { blurKernelSize: 64 });
+        glow.intensity = 0.72;
+
+        const groundMat = new BABYLON.StandardMaterial("horizon-mat", scene);
+        groundMat.diffuseColor = new BABYLON.Color3(0.018, 0.032, 0.06);
+        groundMat.emissiveColor = new BABYLON.Color3(0.012, 0.027, 0.052);
+        groundMat.specularColor = new BABYLON.Color3(0.15, 0.35, 0.47);
+        const ground = BABYLON.MeshBuilder.CreateGround("horizon", { width: 180, height: 180, subdivisions: 2 }, scene);
+        ground.position.y = -2.35;
+        ground.material = groundMat;
+
+        const gridMat = new BABYLON.StandardMaterial("grid-mat", scene);
+        gridMat.emissiveColor = BABYLON.Color3.FromHexString("#1c5876");
+        gridMat.diffuseColor = BABYLON.Color3.FromHexString("#102c42");
+        gridMat.alpha = 0.25;
+        for (let i = -10; i <= 10; i++) {
+          const xLine = BABYLON.MeshBuilder.CreateLines("grid-x-" + i, { points: [new BABYLON.Vector3(i * 2, -2.32, -40), new BABYLON.Vector3(i * 2, -2.32, 12)] }, scene);
+          const zLine = BABYLON.MeshBuilder.CreateLines("grid-z-" + i, { points: [new BABYLON.Vector3(-20, -2.32, i * 2 - 12), new BABYLON.Vector3(20, -2.32, i * 2 - 12)] }, scene);
+          xLine.color = BABYLON.Color3.FromHexString("#276887");
+          zLine.color = BABYLON.Color3.FromHexString("#276887");
+          xLine.alpha = 0.25;
+          zLine.alpha = 0.25;
+        }
+
+        const ringMat = material("gate-ring", "#367c9d", "#55dfff");
+        const coreMat = material("gate-core", "#142e4e", "#36aee2", 0.32);
+        const accentMat = material("gate-accent", "#68e6ff", "#6deaff");
+        const darkMat = material("structure", "#182940", "#17334b");
+        gate = new BABYLON.TransformNode("nexus-gate", scene);
+        gate.position = new BABYLON.Vector3(0, 1.35, -4.5);
+
+        const outerRing = BABYLON.MeshBuilder.CreateTorus("outer-ring", { diameter: 7.2, thickness: 0.12, tessellation: 96 }, scene);
+        outerRing.parent = gate;
+        outerRing.material = ringMat;
+        outerRing.rotation.x = Math.PI / 2;
+        const innerRing = BABYLON.MeshBuilder.CreateTorus("inner-ring", { diameter: 6.35, thickness: 0.035, tessellation: 96 }, scene);
+        innerRing.parent = gate;
+        innerRing.material = accentMat;
+
+        const core = BABYLON.MeshBuilder.CreateDisc("portal-core", { radius: 3.14, tessellation: 80, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
+        core.parent = gate;
+        core.position.z = 0.04;
+        core.material = coreMat;
+
+        for (let i = 0; i < 8; i++) {
+          const angle = (Math.PI * 2 * i) / 8;
+          const shard = BABYLON.MeshBuilder.CreateBox("ring-shard-" + i, { width: 0.2, height: 0.72, depth: 0.28 }, scene);
+          shard.parent = gate;
+          shard.position.set(Math.cos(angle) * 3.63, Math.sin(angle) * 3.63, 0);
+          shard.rotation.z = -angle;
+          shard.material = i % 2 ? ringMat : accentMat;
+        }
+
+        for (let i = 0; i < 4; i++) {
+          const pillar = BABYLON.MeshBuilder.CreateBox("monolith-" + i, { width: 0.25 + (i % 2) * 0.11, height: 2.1 + (i % 2) * 1.1, depth: 0.28 }, scene);
+          pillar.position.set((i - 1.5) * 2.25, -0.75, -4 + (i % 2) * 0.4);
+          pillar.material = darkMat;
+          const stripe = BABYLON.MeshBuilder.CreateBox("monolith-light-" + i, { width: 0.025, height: 1.45, depth: 0.3 }, scene);
+          stripe.position.set(pillar.position.x, pillar.position.y + 0.15, pillar.position.z - 0.16);
+          stripe.material = accentMat;
+        }
+
+        const stars = new BABYLON.ParticleSystem("stars", 1400, scene);
+        stars.particleTexture = new BABYLON.Texture("https://assets.babylonjs.com/textures/flare.png", scene);
+        stars.emitter = BABYLON.Vector3.Zero();
+        stars.minEmitBox = new BABYLON.Vector3(-42, -20, -50);
+        stars.maxEmitBox = new BABYLON.Vector3(42, 24, 8);
+        stars.color1 = new BABYLON.Color4(0.57, 0.83, 1, 0.9);
+        stars.color2 = new BABYLON.Color4(0.31, 0.56, 1, 0.75);
+        stars.colorDead = new BABYLON.Color4(0.12, 0.2, 0.36, 0);
+        stars.minSize = 0.025;
+        stars.maxSize = 0.11;
+        stars.minLifeTime = 5;
+        stars.maxLifeTime = 14;
+        stars.emitRate = 110;
+        stars.blendMode = BABYLON.ParticleSystem.BLENDMODE_ADD;
+        stars.gravity = BABYLON.Vector3.Zero();
+        stars.direction1 = new BABYLON.Vector3(0, 0, 0);
+        stars.direction2 = new BABYLON.Vector3(0, 0, 0);
+        stars.minAngularSpeed = 0;
+        stars.maxAngularSpeed = 0;
+        stars.minEmitPower = 0;
+        stars.maxEmitPower = 0;
+        stars.start();
+
+        const dust = new BABYLON.ParticleSystem("portal-dust", 360, scene);
+        dust.particleTexture = new BABYLON.Texture("https://assets.babylonjs.com/textures/flare.png", scene);
+        dust.emitter = new BABYLON.Vector3(0, 1.3, -4.2);
+        dust.minEmitBox = new BABYLON.Vector3(-3.2, -3.2, -0.2);
+        dust.maxEmitBox = new BABYLON.Vector3(3.2, 3.2, 0.2);
+        dust.color1 = new BABYLON.Color4(0.35, 0.85, 1, 0.8);
+        dust.color2 = new BABYLON.Color4(0.5, 0.45, 1, 0.55);
+        dust.colorDead = new BABYLON.Color4(0.2, 0.45, 0.8, 0);
+        dust.minSize = 0.025;
+        dust.maxSize = 0.12;
+        dust.minLifeTime = 1.2;
+        dust.maxLifeTime = 4;
+        dust.emitRate = 42;
+        dust.blendMode = BABYLON.ParticleSystem.BLENDMODE_ADD;
+        dust.gravity = new BABYLON.Vector3(0, 0.08, 0);
+        dust.direction1 = new BABYLON.Vector3(-0.2, -0.3, 0);
+        dust.direction2 = new BABYLON.Vector3(0.2, 0.3, 0);
+        dust.minEmitPower = 0.08;
+        dust.maxEmitPower = 0.28;
+        dust.start();
+
+        let time = 0;
+        scene.onBeforeRenderObservable.add(() => {
+          const dt = engine.getDeltaTime() / 1000;
+          time += dt;
+          gate.rotation.z = Math.sin(time * 0.28) * 0.025;
+          gate.scaling.setAll(1 + Math.sin(time * 0.8) * 0.008);
+          camera.alpha += dt * (started ? 0.06 : 0.018);
+          key.intensity = 1.5 + (Math.sin(time * 1.7) + 1) * 0.25;
+        });
+
+        return scene;
+      }
+
+      function playTone(frequency, duration = 0.16, type = "sine") {
+        if (!soundEnabled) return;
+        audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+        if (audioContext.state === "suspended") audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, audioContext.currentTime + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration + 0.03);
+      }
+
+      function finishSequence() {
+        hero.classList.remove("entering");
+        hero.classList.add("complete");
+        eyebrow.textContent = "CONNECTION ESTABLISHED";
+        tagline.textContent = "新たな世界への接続が完了しました。";
+        buttonLabel.textContent = "REPLAY OPENING";
+        hint.textContent = "YOUR JOURNEY STARTS HERE";
+        message.textContent = "NEXUS GATE ONLINE  //  WELCOME, TRAVELER";
+        message.classList.add("visible");
+        enterButton.disabled = false;
+        started = false;
+      }
+
+      function startSequence() {
+        if (started) return;
+        if (hero.classList.contains("complete")) {
+          hero.classList.remove("complete");
+          message.classList.remove("visible");
+          eyebrow.textContent = "A NEW WORLD AWAITS";
+          tagline.textContent = "まだ見ぬ世界が、君を待っている。";
+          buttonLabel.textContent = "ENTER THE WORLD";
+          hint.textContent = "PRESS TO BEGIN YOUR JOURNEY";
+          camera.radius = 18;
+          camera.fov = 0.72;
+        }
+        started = true;
+        enterButton.disabled = true;
+        buttonLabel.textContent = "CONNECTING";
+        hint.textContent = "ESTABLISHING NEXUS LINK...";
+        playTone(420, 0.35, "triangle");
+        window.setTimeout(() => {
+          hero.classList.add("entering");
+          if (!reducedMotion) {
+            BABYLON.Animation.CreateAndStartAnimation("camera-approach", camera, "radius", 30, 95, 18, 5.2, BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT);
+            BABYLON.Animation.CreateAndStartAnimation("camera-focus", camera, "fov", 30, 95, 0.72, 0.52, BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT);
+          } else {
+            camera.radius = 5;
+            camera.fov = 0.52;
+          }
+          playTone(620, 0.55, "sine");
+          window.setTimeout(finishSequence, reducedMotion ? 700 : 5200);
+        }, 500);
+      }
+
+      enterButton.addEventListener("click", startSequence);
+      soundButton.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundButton.setAttribute("aria-pressed", String(soundEnabled));
+        soundButton.setAttribute("aria-label", soundEnabled ? "サウンドをオフにする" : "サウンドをオンにする");
+        soundLabel.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+        playTone(520, 0.12, "triangle");
+      });
+
+      if (typeof BABYLON === "undefined") {
+        loader.classList.add("hidden");
+        message.textContent = "3D SCENE UNAVAILABLE — CHECK YOUR CONNECTION";
+        message.classList.add("visible");
+        enterButton.disabled = true;
+        buttonLabel.textContent = "SCENE UNAVAILABLE";
+        return;
+      }
+
+      try {
+        engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, adaptToDeviceRatio: true });
+        createScene();
+        engine.runRenderLoop(() => scene.render());
+        window.addEventListener("resize", () => engine.resize());
+        window.setTimeout(() => loader.classList.add("hidden"), 700);
+      } catch (error) {
+        console.error("Unable to initialize the NEXUS scene:", error);
+        loader.classList.add("hidden");
+        message.textContent = "3D SCENE UNAVAILABLE — CHECK YOUR WEBGL SUPPORT";
+        message.classList.add("visible");
+        enterButton.disabled = true;
+        buttonLabel.textContent = "SCENE UNAVAILABLE";
+      }
+    })();
+  </script>
+</body>
+</html>
